@@ -1,0 +1,232 @@
+import { Page, PageMeta, Section, Segmented, Rows, NumberedList, BulletList, Callout, Text, Footnote, useState } from "grok/canvas";
+
+type View = "gear" | "trees" | "fixes" | "faction";
+
+const L = {
+  ringsBuy: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA42QwY7CIBCGX8XMuTEVNE29-QpeN4ZgO2snQejCsNmm4d2l1k3aeNjlAvMz3_8zjBBYcwxwHMH1TM7CEQI20eurQUgF8NBj1k535G4IvDmTvUHxxDL1Mf42aNtm-ZMMo58vqM0y_vSGGuLtBCgp6lruq3Ivc--3NhGn4Dvl1F1ZplS8qD5gbN123hQ71kY1nXZBeQyUrWyD7w6HPwycaf_Lr58tpKxEfRCVgHRJl8WY8_hqUS-OXnviYfW11tlo6Sunpmk9AGdP99l_AQAA",
+  ringsAny: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA4VQ22rDMAz9Fz2HkNotIf2VUYzmqJ3AszNbHivB_z6nKSxhsOlFl6NzdJkhCUpOcJ4hTMLBwxkS2Rzx1RGU5oFX-GUGuU9UUfQjNHBlJxRXgMdapq_JsWVpF4LRahj0se-OuvZ-osu0THjnKn_oulKaJ2tKlMfQrs5IEHTGvmFIJlLiKuUt_VJQ_wkEN_7FP5x--Pu1lda9Gk6qV1Au5bI5cz3fbPJNGDGy3Hc_9MFnzx_58UOLQrcQ9x1oLaVUq21kf4Oy2Dcx11CGjwEAAA",
+  sceptre3: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA4WQzQrCMBCEX0X2XKRN__sYepRSYhtlIaY13Yil5N1NLEpFwZyyk5n5lswwEiczQjVDPxD2CioYRWs0P0oBNgCaBuG0HSeSqM6bfSsG0gKCZ9IFD_PLw1Xn5BNKEnp5wM7J4j5IbJG2PtCwKGNhmScpc94bl0Z49gUdOLa2tsG7ru2Noi9TZP8i4rJIiiwt0gR83W9HxJIwzzNwyHrVuNCb1by6aq6Rpo-_Ur0yCq9uQevPA93TPK9QAQAA",
+  sceptre4: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA1VOzQrCMAx-Fcl5iI6puMfQo4xRtyiB2tYuFUfpu5s6hJpT8v0mwsSKwwRtBOuYrIEWJhyCV1eNkCrg2aFgJ8WsydxX5wEde4Tq6xTjJf40yowC30gz-oWgUWB8O00D8Tob-nq7rzfHQ7OrRftSOmDufpAUNyl1qSsSluS-uIvVK088_z1urAmGnhKZ8nwAaV1Bh90AAAA",
+  amulet: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA3WQ2w6CMAyG36XXxMBATq9iCJmjmiVj4NYZCdm7O-AGgvaq7d-vpxkscXIW6hmGkeSgoQaLwhl-Vwg-WvUg32agacSgct1BBA-pCM0myC6k8TMqKSRdFqBNqzJhWVwUeah9c-VwmdDL0D6NvY9-Q6yq0qyIs_QElX8hluQsrorsyk5Q4n3jm92u2w3tLt65hhtJ0-ERetBOy5dbHyE44XMwxwouBFobshfeO4UEfrEvyeXgcVYBAAA",
+  beltPlate: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA2VP0QrCMAz8FenzGLJNZHv0C3yXUeoWIdC1tU3FMfrvpk5hYl6SXHJ3ySICKYpBdIuwjtAa0YkAQ_TqqkGkQtDsgLGzVgS7E2gSxZvDlMvynSozMnxDTeDXAY4Mw9NpHJDKTJB11bZ1c9w3Ne8-lI6QXSdky_aQUvEhuQBxtOWaJFlSWoKGCUyuPARkNTPAn0jFIn3qN3es98lNvym98kjzz-PGmmjwzpopxwuzJsT1HQEAAA",
+  beltFine: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22type%22%3A%22Fine%20Belt%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_3299347043%22%2C%22value%22%3A%7B%22min%22%3A60%7D%7D%5D%7D%2C%7B%22type%22%3A%22count%22%2C%22value%22%3A%7B%22min%22%3A1%7D%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_3249412463%22%7D%2C%7B%22id%22%3A%22explicit.stat_3811191316%22%7D%2C%7B%22id%22%3A%22explicit.stat_3742865955%22%7D%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%7D%7D%7D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  bodyVile: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA22P3Q6CMAyFX8X0mhh-pgiP4YU3hpABNWkyNxidkZC9u0NigtFetaf9etoZRpbsRihnMD2T0VDCiK2zslEIPgKeegzahRTuzqZBiN5IIK7zpyl1F-QbKUa7NqgLMj57RS3xfgHqLC2KTOSxyMLsQyqHi-mdgmOSxt5H_6nilKQizvPjDyUO3le-2hivB9WbepNaaYmnr0e10U7TEHb6JV7-k4zIDQEAAA",
+  bodyCorvus: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA22P3QrCMAyFX0VyPWQ_1TlvvfYJZIy6VQjUdrbpcIy-u5lDmGiukpN8OckEniQFD8cJbE9oDRzBqzY4edUKYgI09oq1k3VD8JuzNMR68saYukyfAWk6lm-oSbmlgR3L6tlrbJG2M9AUeVUVokxFwbOD1EHNxndk1yxPY0z-U9Uhy0ValvsfSuxirGO9Ml4Oalb1KnXSIY1fzxprgsEH74xzvABHzLkiEQEAAA",
+  gloves: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22type%22%3A%22Opulent%20Gloves%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_3299347043%22%2C%22value%22%3A%7B%22min%22%3A100%7D%7D%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%7D%7D%2C%22equipment_filters%22%3A%7B%22filters%22%3A%7B%22es%22%3A%7B%22min%22%3A150%7D%7D%7D%7D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  sapphire: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA4WQUQuCMBSF_8t9lnDqcPo3egyRpYsu2Fxzi0T237tLCqOgPW3nnnO-yxaYnHR-gnqB0TgcNdQwqc5beRwUhATcbBRpe2nMGa2C5JmgwGF5zaTuST7h4JRdB9iTrO5mwA7dLgbarBCZ4BkXFXlvcvAqMi9IQBFCE5J3XTd67b5MLPxFMCqvWFmmOcS6H448rRgvBU8LIGSzaVzp7ea9uVpp0c0ff6RH7TVeacEQzwORwXEsSAEAAA",
+  heart: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA6tWKi5JLCktVrKqVsovKMnMz1OyUipOTS4tSkzKSVWq1VHKS8xNBYp5pCYWlSjkpymUZKQqhKfm5CjVAgAdRwl8PAAAAA",
+  megalomaniac: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA6tWKi5JLCktVrKqVsovKMnMz1OyUipOTS4tSkzKSVWq1VHKS8xNBYr5pqYn5uTnJuZlJiYr1QIArKAsvDcAAAA",
+  pale: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA6tWKi5JLCktVrKqVsovKMnMz1OyUipOTS4tSkzKSVWq1VHKS8xNBYoFJOakKgTnl6UWpWam56kXK7ik5ibmpSjVAgCpLlsnQgAAAA",
+  helm: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_2162097452%22%2C%22value%22%3A%7B%22min%22%3A2%7D%7D%2C%7B%22id%22%3A%22explicit.stat_3299347043%22%2C%22value%22%3A%7B%22min%22%3A70%7D%7D%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22armour.helmet%22%7D%7D%7D%2C%22equipment_filters%22%3A%7B%22filters%22%3A%7B%22es%22%3A%7B%22min%22%3A220%7D%7D%7D%7D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  charm: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA6tWKi5JLCktVrKqVsovKMnMz1OyUipOTS4tSkzKSVWq1VEqqSxIBYo55qaWZFQWlyg4ZyQW5SrVAgDMBsFkOQAAAA",
+  ralakesh: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22type%22%3A%22Idol%20of%20Ralakesh%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  uruk: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22type%22%3A%22Uruk%27s%20Smelting%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  romira: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22type%22%3A%22Romira%27s%20Requital%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  uncut19: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22type%22%3A%22Uncut%20Skill%20Gem%20%28Level%2019%29%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  uncut20: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22type%22%3A%22Uncut%20Skill%20Gem%20%28Level%2020%29%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  primate: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22type%22%3A%22Primate%20Idol%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  rabbit: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22type%22%3A%22Rabbit%20Idol%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+};
+
+export default function App() {
+  const [view, setView] = useState<View>("gear");
+  return (
+    <Page title="Brewtard endgame quick reference" width="column">
+      <PageMeta>Level 87 Infernalist minions · Conquerors of Wraeclast · audit Dec 20</PageMeta>
+      <Segmented<View>
+        value={view}
+        onChange={setView}
+        options={[
+          { value: "gear", label: "Gear & Trade" },
+          { value: "trees", label: "Trees" },
+          { value: "fixes", label: "Fixes & Farm" },
+          { value: "faction", label: "Faction" },
+        ]}
+      />
+
+      {view === "gear" && (
+        <>
+          <Callout lead="Buy in this order">
+            Rings first (0% Chaos res, Cold only +8 over cap), then the sceptre for boss damage. Each name opens its PoE 2 trade search, cheapest first.
+          </Callout>
+          <Section heading="Upgrade order">
+            <Rows
+              rows={[
+                { lead: "1", title: "Rings: Amethyst Ring, 100+ Life, Chaos + Cold res, minion damage if Hit Recently", detail: "Replaces Ghoul Band and Mind Gyre, which have no Life or Chaos res.", href: L.ringsBuy },
+                { lead: "1b", title: "Rings: any base with Chaos res, 100+ Life, Cold res, minion damage if Hit Recently", detail: "Wider search if Amethyst Rings are thin.", href: L.ringsAny },
+                { lead: "2", title: "Sceptre: Rattling Sceptre, +3 minion skills, Spirit", detail: "Tempest Gnarl is ilvl 15 with +2. Biggest boss DPS jump.", href: L.sceptre3 },
+                { lead: "2b", title: "Sceptre: Rattling Sceptre, +4 minion skills", detail: "High-budget version.", href: L.sceptre4 },
+                { lead: "3", title: "Amulet: +30 Spirit, 80+ Life, +1 all minion skills", detail: "Havoc Idol has +47 Spirit but no Life, minion levels or instill. Instill Warlord Leader (~1.9 div) or Mass Hysteria.", href: L.amulet },
+                { lead: "4", title: "Belt: Plate Belt, 95+ Life, elemental res", detail: "Cheap fix for Rapture Bond (+31 Life).", href: L.beltPlate },
+                { lead: "4b", title: "Belt: Fine Belt, 60+ Life, a minion mod (Melee Splash, minion AoE or Command damage)", detail: "High-budget belt later.", href: L.beltFine },
+                { lead: "5", title: "Body: Vile Robe, 120+ Life, 45+ Spirit", detail: "Onslaught Pelt has 0 Life.", href: L.bodyVile },
+                { lead: "5b", title: "Body: Corvus Mantle, 120+ Life, 45+ Spirit", detail: "High-budget body.", href: L.bodyCorvus },
+                { lead: "6", title: "Gloves: Opulent Gloves, 100+ Life, 150+ ES", detail: "Brood Fist has 99 ES and +10 Life.", href: L.gloves },
+                { lead: "7", title: "Jewels: Sapphire, 8%+ max ES, minion damage or speed", detail: "Slot after allocating the two jewel sockets.", href: L.sapphire },
+                { lead: "8", title: "Helmet: +2 minion skills, 70+ Life, 220+ ES", detail: "Later. Pain Peak is fine once socketed and qualitied.", href: L.helm },
+              ]}
+            />
+          </Section>
+          <Section heading="Luxury jewels (after core slots)">
+            <Rows
+              rows={[
+                { title: "Heart of the Well", href: L.heart },
+                { title: "Megalomaniac", href: L.megalomaniac },
+                { title: "Pale Sovereign's Demand", href: L.pale },
+              ]}
+            />
+          </Section>
+          <Section heading="Quick buys">
+            <Rows
+              rows={[
+                { title: "Amethyst Charm", detail: "Replaces the Staunching Charm while Chaos res is low.", href: L.charm },
+                { title: "Idol of Ralakesh", detail: "Helmet socket: 8% minion skill reservation efficiency.", href: L.ralakesh },
+                { title: "Uruk's Smelting", detail: "Ravenous Swarm support (~28.5 ex).", href: L.uruk },
+                { title: "Romira's Requital", detail: "Demon Magus support (~5 ex).", href: L.romira },
+                { title: "Uncut Skill Gem (Level 19)", detail: "~22 ex each.", href: L.uncut19 },
+                { title: "Uncut Skill Gem (Level 20)", detail: "Later, ~3.15 div.", href: L.uncut20 },
+                { title: "Primate Idol", detail: "Sceptre socket in Ghazzy's setups.", href: L.primate },
+                { title: "Rabbit Idol", detail: "Alternative sceptre idol.", href: L.rabbit },
+              ]}
+            />
+          </Section>
+        </>
+      )}
+
+      {view === "trees" && (
+        <>
+          <Section heading="Core Atlas tree (75 points)">
+            <Text>Core points can't be refunded, so take choice nodes on the safe option.</Text>
+            <NumberedList
+              items={[
+                { text: "First 10: Fellow Outcasts (Rogue Exiles), Serle's Legacy (Summoning Circles), Eons of Escalation, Eons of Contamination, Eons of Domination. Path through Edict's Aftermath (Essences) and Scattered Relics (Shrines)." },
+                { text: "Points 11–15, after a Gateway: Mutating Monsters and Adaptive Biology (rares +1 modifier, rarity, Waystones, tablets), via Swamp or Grass Adept. The Journey Ahead: 10% Pack Size for Abyss omens, or 15% rarity for Ulaman chests." },
+                { text: "Points 16–30, after Burning Monolith: Environment of the Exceptional, History of the Precursors (extra tablet slot), Healing the Land, then Matriarch's Power, Patriarch's Power, Divine Power and Adversary's Hoard from the Fortress." },
+                { text: "Skip early: Desert Adept, and the Effectiveness options until T15s feel easy." },
+              ]}
+            />
+          </Section>
+          <Section heading="Abyss (35 points)">
+            <NumberedList
+              items={[
+                "Keystones first: Balance of Power on Amanamu (Omens) or Ulaman (currency chests); Vile Treasures on Omens.",
+                "Lord of the Pit: 10% effectiveness per closed pit (Omens), or 20% chance for an extra Abyss (Ulaman chests).",
+                "Pits and monsters: From Below, Dark Depths, Sprawling Rupture, Dark Bloodlines, Unholy Influence, Rotting Bones.",
+                "Ulaman only: Strange Aversions and Ghastly Relics.",
+                "Depths and late: Close to the Surface, Abyssal Ire, Shadow of Undeath, Stir the Swarm, Endless War.",
+              ]}
+            />
+            <Text>Pull Amanamu's Void rares out of the cloud before killing them, or they only drop Omen of the Liege.</Text>
+          </Section>
+          <Section heading="Breach (32 points) and Genesis Tree">
+            <NumberedList
+              items={[
+                "First 12: Breeding Program on Lavish, Shape the Chains on Rare effectiveness, Tear Open the Rift.",
+                "Then Diverse Control (+2 womb points) and Growing Wealth (+5 Currency womb points), plus the Hiveblood and Wombgift small nodes.",
+                "Moment of Risk next; skip Reactive Hiveseeding on an Unstable Breach farm.",
+              ]}
+            />
+            <BulletList
+              items={[
+                "Wombgift priority: Lavish, then Ornate (ilvl 79+), Signet (79–82), Banded (65+ for minion belts), Revelatory (Breachstones).",
+                "Currency womb for Catalysts: Catalyst Chance, Complete Refinement, the extra same/different Catalyst nodes, then the Refined (jewel) Catalyst nodes.",
+                "Genesis respecs are free; use cheap low-level Wombgifts to unlock nodes.",
+              ]}
+            />
+          </Section>
+          <Section heading="Ritual (36 points)">
+            <NumberedList
+              items={[
+                "First six: Reborn in Shadow, Bring Forth the Unseen, Royal Tithe, Hour of the Nameless, Ongoing Chants, Umbral Gathering.",
+                "Then Traveller's Woe on Tainted with Spreading Darkness (belts, charms, flasks; Headhunter and Mageblood hunt).",
+                "Invigorated Sacrifices on Contrition (10% more Favours), plus Tempting Offers, Mysterious Rites, Patient Devotion, Magnanimous Offerings.",
+                "Later: Prayer and Pledge, From the Mists, Between Two Worlds, Ancient Enmities. Skip Royal Lenience.",
+              ]}
+            />
+          </Section>
+          <Section heading="Delirium">
+            <NumberedList
+              items={[
+                "Is this about me... or you? (Splinters in 75+ maps) and You can't scare me anymore! (Potent Emotions).",
+                "I see your true nature now! and Recurring Nightmares (Always the Same for steady fog).",
+                "I know your childhood fears..., The mirrors... the mirrors!, Is that the best you've got?!, I'm not afraid of you!, Come on! Face me!",
+                "You can't just wake up from this one., You thought you were free?, There's nowhere to hide..., then the Grand Mirror Chance smalls.",
+              ]}
+            />
+          </Section>
+          <Section heading="Expedition">
+            <NumberedList
+              items={[
+                "Expanding Territory on more Expeditions, Steady Development (extra explosive early), Strategic Advantage on Speed, Sown Seeds, plus the Logbook Chance nodes.",
+                "Logbooks: Face the Past and Feeling Lucky?.",
+                "Grand Expedition chests: Steady Development on extra Remnant, Double or Nothing on Nothing while gearing, Cultivate the Sea on the biome your core tree buffs.",
+                "Finished build: Double or Nothing on Double, Calculated Investment on Quantity, Gaining Traction, The Quest Continues. Buried Ambition last.",
+              ]}
+            />
+          </Section>
+        </>
+      )}
+
+      {view === "fixes" && (
+        <>
+          <Section heading="Free and cheap fixes">
+            <BulletList
+              items={[
+                "Passive tree: 1 point from Pure Energy (30% ES), 1 point from both Budget jewel sockets, 1–2 points from two 15% ES smalls.",
+                "Swap the Staunching Charm for an Amethyst Charm.",
+                "Add 20% quality to helmet and gloves (both at 0%), and socket Idol of Ralakesh in the empty helmet socket.",
+                "Vulnerability: swap Magnified Area II for Heightened Curse.",
+                "Skeletal Storm Mage: add Overcharge (Controlled Destruction later).",
+                "Pain Offering: add Efficiency II as 4th support. Skeletal Cleric: add Last Gasp.",
+                "Ravenous Swarm: add Uruk's Smelting. Demon Magus: add Bonestorm and Romira's Requital.",
+                "Level 18 gems to 19 (~22 ex each). Skipping Unearth is fine.",
+                "Check in game that Gemcrust Skull (+40 Spirit) and Candlemass (+20 Life) were claimed.",
+              ]}
+            />
+          </Section>
+          <Section heading="Tablet and Waystone cheat sheet">
+            <Rows
+              rows={[
+                { title: "Abyss omens", detail: "Tablets: more rare monsters, extra rares from Abysses, effectiveness per closed pit. Waystones: item quantity." },
+                { title: "Abyss chests (Ulaman)", detail: "Tablets: pits twice as likely to have rewards, additional Abysses, item rarity." },
+                { title: "Abyss Depths", detail: "Tablets with Depths chance; Waystones with rarity and monster effectiveness (apply inside with Close to the Surface)." },
+                { title: "Breach Hiveblood", detail: "Up to 3 Breach Tablets with of the Flow; of the Form is a good second. Waystones with 6+ mods open the third tablet slot." },
+                { title: "Ritual", detail: "Tablets with omen chance plus reroll or deferral cost reduction; Waystones with pack size." },
+                { title: "Delirium", detail: "Splinter stack size, Fracturing Mirrors, rare monsters, monster rarity; level 75+ maps." },
+                { title: "Expedition chests", detail: "Alched T15 Waystones, item rarity helps; no tablets needed." },
+              ]}
+            />
+          </Section>
+        </>
+      )}
+
+      {view === "faction" && (
+        <>
+          <Callout lead="#1 pick: your guild's faction">
+            No faction gives a character stat bonus or a passive-currency bonus, so the best pick is the faction your guild and duo partner join. Castles and the item rarity bonus are shared inside a faction.
+          </Callout>
+          <Section heading="The three factions">
+            <Rows
+              rows={[
+                { title: "Ezomyte (River Keep)", detail: "Soldiers, knights, archers and healers. A front line you can back up with ranged units." },
+                { title: "Maraketh (Desert Rampart)", detail: "Faridun units and chimeras, faster troop production through Trading Posts." },
+                { title: "Karui (Island Stronghold)", detail: "Karui warriors and ancestral units, Jade-based equipment upgrades." },
+              ]}
+            />
+          </Section>
+          <Section heading="Same for every faction">
+            <BulletList
+              items={[
+                "Up to three commanders run maps with your troops and Waystones and bring back the rewards, keeping a cut of the gold.",
+                "Holding a castle gives its holder a big item rarity bonus and faction mates a smaller one, plus an Atlas starting point.",
+                "Solo: the smaller faction can pay more, since GGG wants defectors to a weak faction rewarded well.",
+                "Betray Faction unlocks after the endgame storyline, with a cooldown, and applies to every character in the league.",
+              ]}
+            />
+          </Section>
+        </>
+      )}
+      <Footnote>Found by Grok Bot on Dec 20, 2026. Trees and factions from 1.0 guides (ConquestCapped, InsaneBuild, GamingCy, TheClick, Timesaver); trade links built from the live PoE 2 trade data.</Footnote>
+    </Page>
+  );
+}
