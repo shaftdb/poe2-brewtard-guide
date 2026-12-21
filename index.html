@@ -40,6 +40,7 @@ footer { color:var(--muted); font-size:12px; text-align:center; margin-top:22px;
 <button role="tab" data-tab="trees" aria-selected="false">Trees</button>
 <button role="tab" data-tab="fixes" aria-selected="false">Fixes &amp; Farm</button>
 <button role="tab" data-tab="faction" aria-selected="false">Faction</button>
+<button role="tab" data-tab="bosses" aria-selected="false">Bosses</button>
 </nav>
 <section id="gear" role="tabpanel">
 <div class="callout"><strong>Buy in this order.</strong> Rings first (0% Chaos res, Cold only +8 over cap), then the sceptre for boss damage. Each name opens its PoE 2 trade search, cheapest first.</div>
@@ -108,53 +109,168 @@ footer { color:var(--muted); font-size:12px; text-align:center; margin-top:22px;
 </ul>
 </section>
 <section id="faction" role="tabpanel" hidden>
-<div class="callout"><strong>#1 pick: your guild's faction.</strong> No faction gives a character stat bonus or a passive-currency bonus, so the best pick is the faction your guild and duo partner join. Castles and the item rarity bonus are shared inside a faction.</div>
-<h2>The three factions</h2>
-<ul class="rows">
-<li class="row"><div class="body"><div class="title">Ezomyte (River Keep)</div><div class="detail">Soldiers, knights, archers and healers. A front line you can back up with ranged units.</div></div></li>
-<li class="row"><div class="body"><div class="title">Maraketh (Desert Rampart)</div><div class="detail">Faridun units and chimeras, faster troop production through Trading Posts.</div></div></li>
-<li class="row"><div class="body"><div class="title">Karui (Island Stronghold)</div><div class="detail">Karui warriors and ancestral units, Jade-based equipment upgrades.</div></div></li>
-</ul>
-<h2>Same for every faction</h2>
-<ul><li>Up to three commanders run maps with your troops and Waystones and bring back the rewards, keeping a cut of the gold.</li><li>Holding a castle gives its holder a big item rarity bonus and faction mates a smaller one, plus an Atlas starting point.</li><li>Solo: the smaller faction can pay more, since GGG wants defectors to a weak faction rewarded well.</li><li>Betray Faction unlocks after the endgame storyline, with a cooldown, and applies to every character in the league.</li></ul>
+<div class="callout"><strong>Your faction: Maraketh (Desert Rampart).</strong> Maraketh plays for numbers and control: a Heavy Infantry shield wall, Serpents and Tormentors that daze enemies, and Trading Posts that speed up troop production for your commanders.</div>
 
-<h2>Optimal army setup</h2>
-<p class="note">Your army has 8 slots: row I is the front, row II the back. Counters beat raw Power, so check the enemy list on the mission screen before placing troops. Your spectres don't change troop picks; your job in battle is to push into the enemy back line.</p>
+<h2>Maraketh building unlock order</h2>
+<ol>
+<li><strong>Javelin Range I</strong> (free), then <strong>Spearfighter Garrison I</strong> (1,600 Supplies) for Faridun Spearwomen, the base troop for Heavy Infantry.</li>
+<li><strong>Red Guard Barracks I</strong> (2,800): trains Spearwomen into <strong>Faridun Heavy Infantry</strong>, the shield wall with 75% less ranged damage taken.</li>
+<li><strong>Trading Post I</strong> (4,800) early, then Trading Posts II–V (+10%, +10%, +10%, +20%, +20%) for <strong>+70% troop production</strong> to feed commanders.</li>
+<li><strong>Kabala Clan Hatchery I</strong> (2,600), <strong>Hatchery II</strong> (5,400), <strong>Kabala Spirit Lodge</strong> (8,000): Serpent Clan, then <strong>Bewitching Serpents</strong>, which daze enemy melee.</li>
+<li><strong>Lost Men Haven I</strong> (7,600): <strong>Faridun Tormentors</strong>, which daze enemy ranged troops.</li>
+<li><strong>Crimson Blade Hall I</strong> (2,400), then <strong>Sekhema's Keep</strong> (10,400): <strong>Faridun Butchers</strong>, strong melee damage and 100% more against Humans.</li>
+<li><strong>Red Guard Barracks II</strong> (9,600): Heavy Infantry costs 50% less Gold.</li>
+<li><strong>Blasphemous Spire</strong> (18,800): trains Javelineers into <strong>Faridun Corpse Striders</strong> (Power 21, 2,448 Life).</li>
+<li><strong>Chimera Rookery</strong> (37,800): <strong>Chained Chimera</strong> (Power 31, 4,912 Life, hits twice with fire). Build it once the rest of the army works.</li>
+</ol>
+
+<h2>Best Maraketh core army</h2>
 <ul class="rows">
-<li class="row"><span class="lead">Front</span><div class="body"><div class="title">Shield line that takes 75% less ranged damage</div><div class="detail">Ezomyte Soldier or Champion, Faridun Heavy Infantry, or neutral Lost Men Brute or Gemling Shieldbearer.</div></div></li>
-<li class="row"><span class="lead">Damage</span><div class="body"><div class="title">Ranged and casters in the back, counter melee up front</div><div class="detail">Ezomyte Sharpshooter, Iron Thaumaturgist, Hedge or Royal Knight. Karui Spearfisher, Ancestral Warrior. Maraketh Javelineer, Swordsman, Butcher.</div></div></li>
-<li class="row"><span class="lead">Support</span><div class="body"><div class="title">Healers and buffers next to the troops they help</div><div class="detail">Skeleton Spriggan heals adjacent troops, Adventurer and Seraph give adjacent Endurance, Ancestral Hornbearer Inspires its line, Maraketh Serpents and Tormentors daze enemies.</div></div></li>
+<li class="row"><span class="lead">Front</span><div class="body"><div class="title">Faridun Heavy Infantry + Chained Chimeras</div><div class="detail">Use Faridun Corpse Striders in front until the Chimera Rookery is built.</div></div></li>
+<li class="row"><span class="lead">Control</span><div class="body"><div class="title">Bewitching Serpents + Faridun Tormentors</div><div class="detail">Serpents daze enemy melee, Tormentors daze enemy ranged.</div></div></li>
+<li class="row"><span class="lead">DPS</span><div class="body"><div class="title">Faridun Butchers</div><div class="detail">Raw melee damage, doubled against Humans.</div></div></li>
 </ul>
-<h3>Best units by faction</h3>
 <ul>
-<li>Ezomyte: Soldiers and Champions in front, Sharpshooters and Thaumaturgists behind, Hedge and Royal Knights for Undead, Skeleton Spriggans to heal. Seraph of Blind Devotion (Power 40, 9,000 Life) is the strongest troop but the Cathedral costs 41,503 Supplies, so build it last.</li>
-<li>Build order: Barracks I (free), Archery Range I, Mage Academy I, Tavern I, Draiocht Grove I, then Iron Hall I for Hedge Knights before the Sanguar storyline.</li>
-<li>Maraketh: Heavy Infantry shield line, Serpent Clan and Bewitching Serpents to daze, Butchers against Humans, Corpse Strider and Chained Chimera as elites. Start Trading Posts early for up to 70% more troop production, good for feeding commanders.</li>
-<li>Karui: Karui Warriors (1,376 Life) as the wall, Spearfishers and Tasalio Trawlers against Beasts, Primal Spirits that can't be dazed. Build the Jade Quarry early and the Jade Carver before big Jade upgrades.</li>
+<li>Refill standard troops at your <strong>Stronghold</strong>, which produces them over time; use <strong>Atlas Recruitment Outposts</strong> when you want Veteran (+50% Power) or Elite (+100% Power) troops.</li>
+<li>Counters still win fights: Spearwomen deal 100% more to Beasts, Butchers 100% more to Humans, and mid-range Javelineers (melee damage) beat shield lines.</li>
+<li>Castle sieges need a Catapult; put a shielded stack in front of it and defend the siege weapon.</li>
+<li>Commanders (Althea, Vandros, Castrian): send more troops than the map needs, queue nearby maps, and collect loot in Spoils of Battle.</li>
 </ul>
-<h3>Counters to bring</h3>
+
+<h2>Swapping out campaign troops</h2>
+<ol>
+<li>Talk to <strong>Varric</strong> and open the <strong>Mission Map</strong>.</li>
+<li>Click the <strong>red banner icon</strong> at the bottom to open your <strong>Reserves</strong>.</li>
+<li>Drag new Maraketh units from Reserves into your active army slots, and pull old campaign units back to Reserves (or spend leftovers on an easy commander map).</li>
+</ol>
+
+<h2>Other factions and shared rules</h2>
 <ul>
-<li>Undead and Sanguar: Hedge Knight or Royal Knight (100% more damage to Undead).</li>
-<li>Beasts: Cultist Archer, Faridun Spearwoman, Spearfisher, Tasalio Trawler.</li>
-<li>Humans: Faridun Butcher. Gargantuan: Azak Spearfighter. Lightweight swarms: Elephant Tortoise.</li>
-<li>Shield lines: mid-range troops that count as melee (Javelineer, Spearfisher), since shields only block ranged damage.</li>
-<li>Daze enemies: Karui Primal Spirit line, which can't be dazed.</li>
-</ul>
-<h3>Sieges and commanders</h3>
-<ul>
-<li>Castle sieges need a Catapult; put a shielded stack in front of it and defend the siege weapon, because losing it fails the siege.</li>
-<li>Endgame enemy armies never drop below 1,800 Power. Veteran (+50%) and Elite (+100%) troops from Atlas Recruitment Outposts add Power fastest.</li>
-<li>Commanders (Althea, Vandros, Castrian): send more troops than the map needs, since some die every map and a commander out of troops stops. Queue nearby maps, give them spare Waystones and Tablets, and collect loot in Spoils of Battle.</li>
+<li>Ezomyte (River Keep): shield Soldiers, knights that deal double damage to Undead, ranged fire troops and healing Spriggans.</li>
+<li>Karui (Island Stronghold): tanky melee warriors upgraded with Jade.</li>
+<li>Commanders run maps with your troops and Waystones and bring back the rewards, keeping a cut of the gold. Holding a castle gives its holder a big item rarity bonus and faction mates a smaller one.</li>
 </ul>
 </section>
-<footer>Updated Dec 20, 2026. Trees and factions from 1.0 guides (ConquestCapped, InsaneBuild, GamingCy, TheClick, Timesaver); trade links built from the live PoE 2 trade data.</footer>
+
+<section id="bosses" role="tabpanel" hidden>
+<p class="note">Endgame boss mechanics for 1.0. Each card: where to enter, then what to dodge.</p>
+
+<h2>Arbiter of Ash (Burning Monolith)</h2>
+<p class="note"><strong>Where:</strong> Burning Monolith in the Precursor Fortress. Quest fight uses Crisis Fragments from the Enigma Chambers; repeats need Ancient, Faded and Weathered Crisis Fragments from the Iron, Copper and Stone Citadels.</p>
+<ul>
+<li><strong>Circle Nuke:</strong> everything outside the circle explodes when the orb lands. Get inside; you can't roll through it.</li>
+<li><strong>Lane Nuke:</strong> lanes are drawn across the arena; run to the safe lane right away.</li>
+<li><strong>Six Circle Nuke:</strong> he marks six circles in sequence. Step into the first, wait for it to explode, then move to the next.</li>
+<li><strong>Phase 2 (below 50%):</strong> he heals to full with a sword. Twin Circle Beam Strike: wait outside, step in just before the blast. Touch both Dual Orbs to clear Blackflame and chilled ground.</li>
+<li><strong>Minion tip:</strong> your minions block and clear Ring Nova projectiles, so keep them between you and the fireball.</li>
+</ul>
+
+<h2>Precursor Citadels</h2>
+<p class="note">Tier 15+ Waystone, one attempt; harder Waystones allow fewer revives.</p>
+<h3>Count Geonor (Iron Citadel)</h3>
+<ul>
+<li><strong>Impaling Charge:</strong> roll sideways when he points the sword, then wait for the frost sweep behind him.</li>
+<li><strong>Blood Moon Requiem:</strong> blood pillars fall and add Corrupted Blood. Keep moving; save a flask for the last quarter.</li>
+<li><strong>Putrid Wolf phase:</strong> Blood Slam and Frozen Upheaval; leave the red circle and icy patches.</li>
+<li><strong>Fog phase:</strong> roll at the end of each poem line to dodge his dash. Bring a Thawing Charm.</li>
+</ul>
+<h3>Jamanra, the Abomination (Copper Citadel)</h3>
+<ul>
+<li><strong>Beacon Toss and Beacon Lightning:</strong> run past him to his back as the beacons fly.</li>
+<li><strong>Sandstorm:</strong> run behind Sekhema Asala's shield and stay there.</li>
+<li><strong>Below 50%:</strong> lightning strikes fall on embedded Obsidian Shards; keep away from every shard.</li>
+<li><strong>Below 25%:</strong> Obsidian Turbine splits the arena; stay in the largest open part. Cap lightning resistance.</li>
+</ul>
+<h3>Doryani, Royal Thaumaturge (Stone Citadel)</h3>
+<ul>
+<li><strong>Vaal Flameblast:</strong> leave his feet and every Burning Orb before the channel ends.</li>
+<li><strong>Mech phase:</strong> Ascension of the Vaal lasers sweep clockwise; stand to the right of them before they turn.</li>
+<li><strong>Static Blast:</strong> stand inside the static circle, where it does no damage.</li>
+<li><strong>Flight phase:</strong> Doryani's Fist slams a very large area. Run along the arena edge and roll out when the fist slows.</li>
+</ul>
+
+<h2>Arbiter of Divinity (Origin Tower)</h2>
+<p class="note"><strong>Where:</strong> Origin Tower, area level 79. Combine the Origin Spark (Phyx, Patriarch Halls) and Origin Cradle (Phya, Matriarch Halls) into an Origin Core.</p>
+<ul>
+<li><strong>Leap and divine slam:</strong> leave the circle while he's in the air.</li>
+<li><strong>Lightning orbs:</strong> step out of the electric circle and weave between the orbs.</li>
+<li><strong>Phase 2 (~40%):</strong> he heals to full. Grab a golden Divine Power orb to fight his clones.</li>
+<li><strong>Rain of Divine Lightning:</strong> stand in the gaps, not next to a clone. Cap lightning resistance.</li>
+</ul>
+
+<h2>Sevira, Sovereign of Silas (league pinnacle)</h2>
+<p class="note"><strong>Where:</strong> The Sanguar Sanctuary, area level 80. Beat the three Castle Warlords for Sevira's three Signets, win her army battle, then place the signets in the Bloodbound Guardians.</p>
+<ul>
+<li><strong>All her damage is physical:</strong> resistances don't help; a big life/ES pool does.</li>
+<li><strong>Bite</strong> (~every 12 s) and <strong>bat slam</strong> can't be blocked; move out or dodge roll.</li>
+<li><strong>Bat swarms</strong> pour in from both sides: back away and keep backing up.</li>
+<li><strong>Phase 2:</strong> blood floods the arena into a cross. Bats sweep one lane at a time; step into the other bar. Keep out of red areas.</li>
+<li><strong>Vault:</strong> pick up the Sanguar Vault Key, then walk past the door at the end instead of clicking it.</li>
+</ul>
+
+<h2>Xesht, We That Are One (Breach)</h2>
+<p class="note"><strong>Where:</strong> Place a Breachlord Sac next to The Dreamer at the Monastery of the Keepers. Keep the Breach timer up on the way in.</p>
+<ul>
+<li><strong>Hand Smash:</strong> purple hand-shaped shadow marks the hardest hit. Dodge to the side of the hand.</li>
+<li><strong>Burrow:</strong> run wide circles around the arena edge until his ground slices finish.</li>
+<li><strong>Esh Summon:</strong> dodge toward the blue hand through the lightning ring, or outrange it.</li>
+<li><strong>At ~50%</strong> he stops under a purple portal: the safest damage window. Phase 2 adds Arm Smashes from floor portals.</li>
+</ul>
+
+<h2>King in the Mists (Ritual)</h2>
+<p class="note"><strong>Where:</strong> Crux of Nothingness, opened with An Audience with the King.</p>
+<ul>
+<li>Mostly chaos and physical damage: get chaos resistance up, and stay off the raised platforms (Portent Vapors).</li>
+<li>Kill <strong>Affliction Totems</strong> and <strong>Mystic Fetishes</strong> as soon as they appear.</li>
+<li><strong>Ritual of Meditation</strong> (red): stand still for the last seconds. <strong>Ritual of Dance</strong> (purple): keep moving.</li>
+<li><strong>At 25% life:</strong> Wildwood maze. Follow the glowing wisps to the purple portal while Branching Affliction ticks.</li>
+<li><strong>Phase 3:</strong> kite the Rat Tornado away from the King.</li>
+</ul>
+
+<h2>The Bodach (Ritual pinnacle)</h2>
+<p class="note"><strong>Where:</strong> Effigy in Caer Tarth: five Rite effigy pieces (quest) or 5 Call of the Shadows.</p>
+<ul>
+<li><strong>Phase 1:</strong> stay on the lit ground; the darkness deals heavy physical damage over time.</li>
+<li><strong>Shadow Breath:</strong> get out of the beam and move with its sweep.</li>
+<li><strong>Wisp run:</strong> follow the green wisp paths and dodge projectiles that can knock you into the darkness.</li>
+<li><strong>Last phase:</strong> leave each Combo Slam circle; don't stand directly behind him (Rake). Blue orb freezes him for a damage window.</li>
+</ul>
+
+<h2>Olroth and The Aberration (Expedition)</h2>
+<p class="note"><strong>Where:</strong> Olroth: Obscure Island on the ocean, charted with Logbooks. He drops Shattered Triskelion; reforge it and bring it to Makoru at the Ruins of Kingsmarch for The Aberration.</p>
+<ul>
+<li><strong>Olroth Chilling Slam</strong> leaves a Frost Bomb that keeps detonating; move off it.</li>
+<li><strong>Starfire:</strong> on the voice line, a beam crosses the arena centre. <strong>Starfall Boomerang:</strong> dodge past him and stay out until the sword returns and explodes.</li>
+<li><strong>Olroth revives</strong> with ~70% life after the first kill.</li>
+<li><strong>Aberration:</strong> underground projectiles follow you and spike up; Spikes Combo drops spikes ~1 s after the slam. Below ~30–40% his webs spawn spinning blades when crossed.</li>
+</ul>
+
+<h2>Vessel of Kulemak (Abyss pinnacle)</h2>
+<p class="note"><strong>Where:</strong> Black Cathedral, by jumping into the Well of Souls with Kulemak's Invitation (from Tasgul or Vandroth).</p>
+<ul>
+<li><strong>Arena-wide Cleave:</strong> leave the wind-marked rectangle, or follow the first cold wave across.</li>
+<li><strong>Eyebeam:</strong> move sideways out of the line when he speaks ("Vision... of endless hate").</li>
+<li><strong>Kulemak's Inferno:</strong> stay inside the moving ring. <strong>Engulfing Darkness:</strong> run to the one safe circle.</li>
+<li>After each death you can take the Finger (end) or steal a Lich's power (revive, stronger). Full power: keep moving from Fissure Orbs; desecrated pools stop recovery.</li>
+</ul>
+
+<h2>Tangmazu, the Raven Trickster (Delirium)</h2>
+<p class="note"><strong>Where:</strong> Use a Raven's Reflection (from the Simulacrum) at the Withered Willow to open the Paracosm.</p>
+<ul>
+<li><strong>Lightning strike:</strong> he marks your spot with a lightning bolt; move or roll before it explodes.</li>
+<li><strong>Mirror demons</strong> attack in lines from the side mirrors; dodge sideways and watch which mirror lights up.</li>
+<li><strong>At 75%</strong> he teleports to the middle, heals to full and absorbs the mirrors.</li>
+<li><strong>Phase 2:</strong> Enhanced Fireball bounces off the wall, so move again after dodging. Roll out of Ground Slam before it detonates.</li>
+</ul>
+</section>
+<footer>Updated Dec 20, 2026. Trees, factions, army and boss mechanics from 1.0 guides (ConquestCapped, Maxroll, Game8, Output Lag, Metabot, InsaneBuild, GamingCy, TheClick, Timesaver); trade links built from the live PoE 2 trade data.</footer>
 </main>
 <script>
 (function () {
   var tabs = document.querySelectorAll('nav button');
   function show(id) {
     tabs.forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === id ? 'true' : 'false'); });
-    ['gear','trees','fixes','faction'].forEach(function (s) { document.getElementById(s).hidden = s !== id; });
+    ['gear','trees','fixes','faction','bosses'].forEach(function (s) { document.getElementById(s).hidden = s !== id; });
     try { localStorage.setItem('brewtard-tab', id); } catch (e) {}
     window.scrollTo(0, 0);
   }
