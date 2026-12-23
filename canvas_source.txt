@@ -1,6 +1,10 @@
 import { Page, PageMeta, Section, Segmented, Rows, NumberedList, BulletList, Callout, Text, Footnote, useState } from "grok/canvas";
 
-type View = "gear" | "trees" | "fixes" | "faction";
+type View = "gear" | "trees" | "fixes" | "faction" | "bosses";
+type DView = "duelist" | "trees" | "faction" | "bosses";
+type Chr = "minion" | "duelist" | "lich" | "monk";
+type MView = "monk-level" | "monk-gear" | "trees" | "faction" | "bosses";
+type LView = "lich-level" | "lich-gear" | "trees" | "faction" | "bosses";
 
 const L = {
   ringsBuy: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAAAA42QwY7CIBCGX8XMuTEVNE29-QpeN4ZgO2snQejCsNmm4d2l1k3aeNjlAvMz3_8zjBBYcwxwHMH1TM7CEQI20eurQUgF8NBj1k535G4IvDmTvUHxxDL1Mf42aNtm-ZMMo58vqM0y_vSGGuLtBCgp6lruq3Ivc--3NhGn4Dvl1F1ZplS8qD5gbN123hQ71kY1nXZBeQyUrWyD7w6HPwycaf_Lr58tpKxEfRCVgHRJl8WY8_hqUS-OXnviYfW11tlo6Sunpmk9AGdP99l_AQAA",
@@ -28,72 +32,234 @@ const L = {
   rabbit: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22type%22%3A%22Rabbit%20Idol%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
 };
 
+const D = {
+  "Edge of Confluence": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Edge%20of%20Confluence%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Hiltless": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Hiltless%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Seven-League Step": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Seven-League%20Step%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Tabula Rasa": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Tabula%20Rasa%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Blackheart": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Blackheart%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Glowswarm": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Glowswarm%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Blackbraid": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Blackbraid%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Crown of the Victor": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Crown%20of%20the%20Victor%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Valako's Roar": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Valako%27s%20Roar%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Jarngreipr": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Jarngreipr%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Carnage Heart": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Carnage%20Heart%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Surefooted Sigil": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Surefooted%20Sigil%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Goldrim": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Goldrim%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Wanderlust": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Wanderlust%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Darkray Vectors": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Darkray%20Vectors%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Beetlebite": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Beetlebite%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Black Sun Crest": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Black%20Sun%20Crest%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Lochtonial Caress": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Lochtonial%20Caress%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Titanrot Cataphract": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Titanrot%20Cataphract%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Goregirdle": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Goregirdle%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Molten Tenet": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Molten%20Tenet%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Astramentis": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Astramentis%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Death Rush": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Death%20Rush%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Thief's Torment": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Thief%27s%20Torment%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Trampletoe": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Trampletoe%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Thrillsteel": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Thrillsteel%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Thunderstep": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Thunderstep%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Ryslatha's Coil": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Ryslatha%27s%20Coil%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Bushwhack": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Bushwhack%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Cornathaum": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Cornathaum%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Belly of the Beast": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Belly%20of%20the%20Beast%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "The Rat Cage": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22The%20Rat%20Cage%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Deathblow": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Deathblow%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Atziri's Acuity": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Atziri%27s%20Acuity%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Serpent's Egg": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Serpent%27s%20Egg%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Waistgate": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Waistgate%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Daresso's Defiance": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Daresso%27s%20Defiance%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "Sable Edge": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Sable%20Edge%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+};
+
+const LC = {
+  "g0_0": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_4226189338%22%2C%22value%22%3A%7B%22min%22%3A2%7D%7D%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22weapon.staff%22%7D%7D%7D%7D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "g0_1": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_4226189338%22%2C%22value%22%3A%7B%22min%22%3A2%7D%7D%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22weapon.wand%22%7D%7D%7D%7D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "g1_0": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_124131830%22%2C%22value%22%3A%7B%22min%22%3A1%7D%7D%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22armour.focus%22%7D%7D%7D%7D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "g2_0": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Atziri%27s%20Disdain%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "g3_0": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_3489782002%22%2C%22value%22%3A%7B%22min%22%3A250%7D%7D%5D%7D%5D%2C%22type%22%3A%22Flowing%20Raiment%22%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%7D%7D%7D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "g3_1": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_3489782002%22%2C%22value%22%3A%7B%22min%22%3A200%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_chaos_resistance%22%2C%22value%22%3A%7B%22min%22%3A15%7D%7D%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22armour.chest%22%7D%7D%7D%7D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "g4_0": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_4226189338%22%2C%22value%22%3A%7B%22min%22%3A1%7D%7D%2C%7B%22id%22%3A%22explicit.stat_3489782002%22%2C%22value%22%3A%7B%22min%22%3A30%7D%7D%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22accessory.amulet%22%7D%7D%7D%7D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "g5_0": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Darkness%20Enthroned%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "g6_0": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_736967255%22%2C%22value%22%3A%7B%22min%22%3A20%7D%7D%2C%7B%22id%22%3A%22explicit.stat_2891184298%22%2C%22value%22%3A%7B%22min%22%3A8%7D%7D%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22accessory.ring%22%7D%7D%7D%7D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "g7_0": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Visage%20of%20Ayah%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "g7_1": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Wondertrap%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "g8_0": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_2482852589%22%2C%22value%22%3A%7B%22min%22%3A6%7D%7D%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22jewel%22%7D%7D%7D%7D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "g8_1": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_3973629633%22%2C%22value%22%3A%7B%22min%22%3A5%7D%7D%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22jewel%22%7D%7D%7D%7D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "u_The Wicked Quill": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22The%20Wicked%20Quill%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "u_Deathrattle": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Deathrattle%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "u_Ghostwrithe": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Ghostwrithe%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "u_Midnight Braid": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Midnight%20Braid%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "u_Doedre's Damning": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Doedre%27s%20Damning%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "u_Glowswarm": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Glowswarm%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "u_Lifesprig": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Lifesprig%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "u_Crown of the Victor": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Crown%20of%20the%20Victor%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "u_Effigy of Cruelty": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Effigy%20of%20Cruelty%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "u_Goldrim": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Goldrim%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "u_Wanderlust": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Wanderlust%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "u_Visage of Ayah": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Visage%20of%20Ayah%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "u_Wondertrap": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Wondertrap%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "u_Cursecarver": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Cursecarver%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "u_Atziri's Disdain": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Atziri%27s%20Disdain%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "u_Vile Communion": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Vile%20Communion%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "u_Darkness Enthroned": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Darkness%20Enthroned%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+};
+
+const MC: Record<string, string> = {
+  "m_Dusk Vigil": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Dusk%20Vigil%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "m_Seven-League Step": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Seven-League%20Step%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "m_Cracklecreep": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Cracklecreep%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "m_Edyrn's Tusks": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Edyrn%27s%20Tusks%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "mrm_Edyrn's Tusks": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Edyrn%27s%20Tusks%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%2C%22type%22%3A%22Runemastered%20Iron%20Cuirass%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "m_Radiant Grief": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Radiant%20Grief%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "mrm_Radiant Grief": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Radiant%20Grief%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%2C%22type%22%3A%22Runemastered%20Lace%20Hood%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "m_The Searing Touch": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22The%20Searing%20Touch%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "m_Blueflame Bracers": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Blueflame%20Bracers%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "mrm_Blueflame Bracers": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Blueflame%20Bracers%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%2C%22type%22%3A%22Runemastered%20Goldcast%20Cuffs%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "m_Solerai's Radiance": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Solerai%27s%20Radiance%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "m_Fireflower": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Fireflower%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "m_Collapsing Horizon": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Collapsing%20Horizon%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "m_Igniferis": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Igniferis%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "m_Sacrosanctum": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Sacrosanctum%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "mrm_Sacrosanctum": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22name%22%3A%22Sacrosanctum%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%2C%22type%22%3A%22Runemastered%20Corvus%20Mantle%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "m_Topaz Ring (rare, \"Skull Band\")": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%2C%22type%22%3A%22Topaz%20Ring%22%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%7D%7D%7D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "m_Sekhema Sandals (rare, \"Carrion Slippers\")": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%2C%22type%22%3A%22Sekhema%20Sandals%22%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%7D%7D%7D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "m_Transcendent Life Flask": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%2C%22type%22%3A%22Transcendent%20Life%20Flask%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "m_Thawing Charm": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%2C%22type%22%3A%22Thawing%20Charm%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "m_Stone Charm": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%2C%22type%22%3A%22Stone%20Charm%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+  "m_Silver Charm": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%2C%22type%22%3A%22Silver%20Charm%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
+};
+
 export default function App() {
+  const [chr, setChr] = useState<Chr>("minion");
   const [view, setView] = useState<View>("gear");
+  const [dview, setDview] = useState<DView>("duelist");
+  const [lview, setLview] = useState<LView>("lich-level");
+  const [mview, setMview] = useState<MView>("monk-level");
   return (
-    <Page title="Brewtard endgame quick reference" width="column">
-      <PageMeta>Level 87 Infernalist minions · Conquerors of Wraeclast · audit Dec 20</PageMeta>
-      <Segmented<View>
-        value={view}
-        onChange={setView}
+    <Page title="PoE 2 endgame quick reference" width="column">
+      <PageMeta>Minion (Infernalist), Duelist (Master at Arms), Lich (Chaos DoT) and Monk (Radiance Acolyte) · Conquerors of Wraeclast · updated Dec 23</PageMeta>
+      <Segmented<Chr>
+        value={chr}
+        onChange={setChr}
         options={[
-          { value: "gear", label: "Gear & Trade" },
-          { value: "trees", label: "Trees" },
-          { value: "fixes", label: "Fixes & Farm" },
-          { value: "faction", label: "Faction" },
+          { value: "minion", label: "Minion" },
+          { value: "duelist", label: "Duelist" },
+          { value: "lich", label: "Lich" },
+          { value: "monk", label: "Monk" },
         ]}
       />
+      {chr === "monk" && (
+        <Segmented<MView>
+          value={mview}
+          onChange={setMview}
+          options={[
+            { value: "monk-level", label: "Leveling & Skills" },
+            { value: "monk-gear", label: "Uniques & Gear" },
+            { value: "trees", label: "Atlas" },
+            { value: "faction", label: "Faction" },
+            { value: "bosses", label: "Bosses" },
+          ]}
+        />
+      )}
+      {chr === "lich" && (
+        <Segmented<LView>
+          value={lview}
+          onChange={setLview}
+          options={[
+            { value: "lich-level", label: "Leveling & Gems" },
+            { value: "lich-gear", label: "Gear & Uniques" },
+            { value: "trees", label: "Atlas" },
+            { value: "faction", label: "Faction" },
+            { value: "bosses", label: "Bosses" },
+          ]}
+        />
+      )}
+      {chr === "minion" && (
+        <Segmented<View>
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "gear", label: "Gear & Trade" },
+            { value: "trees", label: "Trees" },
+            { value: "fixes", label: "Fixes & Farm" },
+            { value: "faction", label: "Faction" },
+            { value: "bosses", label: "Bosses" },
+          ]}
+        />
+      )}
+      {chr === "duelist" && (
+        <Segmented<DView>
+          value={dview}
+          onChange={setDview}
+          options={[
+            { value: "duelist", label: "Leveling Uniques" },
+            { value: "trees", label: "Atlas" },
+            { value: "faction", label: "Faction" },
+            { value: "bosses", label: "Bosses" },
+          ]}
+        />
+      )}
 
-      {view === "gear" && (
+      {chr === "minion" && view === "gear" && (
         <>
-          <Callout lead="Buy in this order">
-            Rings first (0% Chaos res, Cold only +8 over cap), then the sceptre for boss damage. Each name opens its PoE 2 trade search, cheapest first.
+          <Callout lead="Brewtard upgrades, level 88">
+            Based on your gear from poe.ninja (about 11:38 PM ET, Dec 22). The order is our estimate. Each link opens a PoE 2 trade search for Conquerors of Wraeclast, level requirement 88 or lower, cheapest first. Search prices below were checked Dec 23, 12:58–1:03 AM ET.
           </Callout>
-          <Section heading="Upgrade order">
+          <Section heading="Nearly free">
             <Rows
               rows={[
-                { lead: "1", title: "Rings: Amethyst Ring, 100+ Life, Chaos + Cold res, minion damage if Hit Recently", detail: "Replaces Ghoul Band and Mind Gyre, which have no Life or Chaos res.", href: L.ringsBuy },
-                { lead: "1b", title: "Rings: any base with Chaos res, 100+ Life, Cold res, minion damage if Hit Recently", detail: "Wider search if Amethyst Rings are thin.", href: L.ringsAny },
-                { lead: "2", title: "Sceptre: Rattling Sceptre, +3 minion skills, Spirit", detail: "Tempest Gnarl is ilvl 15 with +2. Biggest boss DPS jump.", href: L.sceptre3 },
-                { lead: "2b", title: "Sceptre: Rattling Sceptre, +4 minion skills", detail: "High-budget version.", href: L.sceptre4 },
-                { lead: "3", title: "Amulet: +30 Spirit, 80+ Life, +1 all minion skills", detail: "Havoc Idol has +47 Spirit but no Life, minion levels or instill. Instill Warlord Leader (~1.9 div) or Mass Hysteria.", href: L.amulet },
-                { lead: "4", title: "Belt: Plate Belt, 95+ Life, elemental res", detail: "Cheap fix for Rapture Bond (+31 Life).", href: L.beltPlate },
-                { lead: "4b", title: "Belt: Fine Belt, 60+ Life, a minion mod (Melee Splash, minion AoE or Command damage)", detail: "High-budget belt later.", href: L.beltFine },
-                { lead: "5", title: "Body: Vile Robe, 120+ Life, 45+ Spirit", detail: "Onslaught Pelt has 0 Life.", href: L.bodyVile },
-                { lead: "5b", title: "Body: Corvus Mantle, 120+ Life, 45+ Spirit", detail: "High-budget body.", href: L.bodyCorvus },
-                { lead: "6", title: "Gloves: Opulent Gloves, 100+ Life, 150+ ES", detail: "Brood Fist has 99 ES and +10 Life.", href: L.gloves },
-                { lead: "7", title: "Jewels: Sapphire, 8%+ max ES, minion damage or speed", detail: "Slot after allocating the two jewel sockets.", href: L.sapphire },
-                { lead: "8", title: "Helmet: +2 minion skills, 70+ Life, 220+ ES", detail: "Later. Pain Peak is fine once socketed and qualitied.", href: L.helm },
+                { lead: "1", title: "Uruk's Smelting on Ravenous Swarm", detail: "About 16 ex (12:14 AM ET); trade from 5 chaos (1:01 AM ET). Ravenous Swarm has 4 supports now, so this needs a fifth socket: a Perfect Jeweller's Orb (about 0.46 div; trade from 16 chaos). We could not confirm whether it already has an empty fifth socket.", href: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22type%22%3A%22Uruk%27s%20Smelting%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" },
+                { lead: "1b", title: "Perfect Jeweller's Orb (fifth support socket)", detail: "Only if Ravenous Swarm has no empty fifth socket.", href: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22type%22%3A%22Perfect%20Jeweller%27s%20Orb%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" },
+                { lead: "2", title: "Romira's Requital on Demon Magus", detail: "Swap it in for Magnified Area II. About 4 ex (12:14 AM ET); trade from 1 chaos (1:01 AM ET).", href: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22type%22%3A%22Romira%27s%20Requital%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" },
+                { lead: "3", title: "Next four passive points: Pure Energy cluster", detail: "Pure Energy plus its small nodes. Free, once you have the points." },
+                { lead: "4", title: "Mass Hysteria instill on your current amulet", detail: "About 47 ex: 2 Liquid Disgust + Liquid Envy (12:14 AM ET). Your amulet has no instill now. Save Warlord Leader for the new amulet." },
+                { lead: "4a", title: "Liquid Disgust (Mass Hysteria)", href: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22type%22%3A%22Liquid%20Disgust%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" },
+                { lead: "4b", title: "Liquid Envy (Mass Hysteria)", href: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22type%22%3A%22Liquid%20Envy%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" },
+                { lead: "5", title: "Primate Idol in the sceptre socket", detail: "About 12 ex (12:14 AM ET); trade from 10 ex (1:01 AM ET). In a sceptre it gives Allies in your Presence 40% increased Damage. The socket holds a Lesser Resolve Rune (+6 Intelligence). An occupied socket can be overwritten, but the old rune is destroyed. Losing that +6 Intelligence drops you from 151 to 145, below the 147 your gear needs, so get 2+ Intelligence elsewhere first or check your gems still work.", href: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22type%22%3A%22Primate%20Idol%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" },
               ]}
             />
           </Section>
-          <Section heading="Luxury jewels (after core slots)">
+          <Section heading="Buy, in this order">
+            <Text>Resistance needs are for one swap at a time. Recheck resistances after each purchase. Over cap now: fire +33, cold +8, lightning +36. Chaos resistance is 18%.</Text>
             <Rows
               rows={[
-                { title: "Heart of the Well", href: L.heart },
-                { title: "Megalomaniac", href: L.megalomaniac },
-                { title: "Pale Sovereign's Demand", href: L.pale },
+                { lead: "1", title: "Ring replacing Mind Gyre: cheap, 60+ Life, 10%+ chaos res", detail: "Life, chaos resistance, and minion damage (\"Minions deal #% increased Damage\" or \"Minions deal #% increased Damage if you've Hit Recently\"). Needs at least 16% fire, 6% cold and 6% lightning to stay capped. 95 found, from 3 div.", href: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_3299347043%22%2C%22value%22%3A%7B%22min%22%3A60%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_chaos_resistance%22%2C%22value%22%3A%7B%22min%22%3A10%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_fire_resistance%22%2C%22value%22%3A%7B%22min%22%3A16%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_cold_resistance%22%2C%22value%22%3A%7B%22min%22%3A6%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_lightning_resistance%22%2C%22value%22%3A%7B%22min%22%3A6%7D%7D%5D%7D%2C%7B%22type%22%3A%22count%22%2C%22value%22%3A%7B%22min%22%3A1%7D%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_1589917703%22%7D%2C%7B%22id%22%3A%22explicit.stat_2337295272%22%7D%5D%7D%5D%2C%22filters%22%3A%7B%22req_filters%22%3A%7B%22filters%22%3A%7B%22lvl%22%3A%7B%22max%22%3A88%7D%7D%7D%2C%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22accessory.ring%22%7D%7D%7D%7D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" },
+                { lead: "1b", title: "Ring replacing Mind Gyre: better, 90+ Life, 15%+ chaos res", detail: "54 found, from 3 div.", href: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_3299347043%22%2C%22value%22%3A%7B%22min%22%3A90%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_chaos_resistance%22%2C%22value%22%3A%7B%22min%22%3A15%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_fire_resistance%22%2C%22value%22%3A%7B%22min%22%3A16%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_cold_resistance%22%2C%22value%22%3A%7B%22min%22%3A6%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_lightning_resistance%22%2C%22value%22%3A%7B%22min%22%3A6%7D%7D%5D%7D%2C%7B%22type%22%3A%22count%22%2C%22value%22%3A%7B%22min%22%3A1%7D%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_1589917703%22%7D%2C%7B%22id%22%3A%22explicit.stat_2337295272%22%7D%5D%7D%5D%2C%22filters%22%3A%7B%22req_filters%22%3A%7B%22filters%22%3A%7B%22lvl%22%3A%7B%22max%22%3A88%7D%7D%7D%2C%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22accessory.ring%22%7D%7D%7D%7D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" },
+                { lead: "2", title: "Amulet: +2 minion skills (cheap)", detail: "+2 or +3 to Level of all Minion Skills, Spirit, life. Havoc Idol has +47 Spirit and no minion levels. Needs about 6% cold, 15 Strength and 3 Intelligence. Searches ask for 30+ Spirit and some life. 38 found, from 3 div.", href: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_2162097452%22%2C%22value%22%3A%7B%22min%22%3A2%7D%7D%2C%7B%22id%22%3A%22explicit.stat_3981240776%22%2C%22value%22%3A%7B%22min%22%3A30%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_cold_resistance%22%2C%22value%22%3A%7B%22min%22%3A6%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_strength%22%2C%22value%22%3A%7B%22min%22%3A15%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_intelligence%22%2C%22value%22%3A%7B%22min%22%3A3%7D%7D%5D%7D%2C%7B%22type%22%3A%22count%22%2C%22value%22%3A%7B%22min%22%3A1%7D%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_3299347043%22%7D%5D%7D%5D%2C%22filters%22%3A%7B%22req_filters%22%3A%7B%22filters%22%3A%7B%22lvl%22%3A%7B%22max%22%3A88%7D%7D%7D%2C%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22accessory.amulet%22%7D%7D%7D%7D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" },
+                { lead: "2b", title: "Amulet: +3 minion skills (better)", detail: "15 found, from 15 div.", href: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_2162097452%22%2C%22value%22%3A%7B%22min%22%3A3%7D%7D%2C%7B%22id%22%3A%22explicit.stat_3981240776%22%2C%22value%22%3A%7B%22min%22%3A30%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_cold_resistance%22%2C%22value%22%3A%7B%22min%22%3A6%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_strength%22%2C%22value%22%3A%7B%22min%22%3A15%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_intelligence%22%2C%22value%22%3A%7B%22min%22%3A3%7D%7D%5D%7D%2C%7B%22type%22%3A%22count%22%2C%22value%22%3A%7B%22min%22%3A1%7D%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_3299347043%22%7D%5D%7D%5D%2C%22filters%22%3A%7B%22req_filters%22%3A%7B%22filters%22%3A%7B%22lvl%22%3A%7B%22max%22%3A88%7D%7D%7D%2C%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22accessory.amulet%22%7D%7D%7D%7D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" },
+                { lead: "2c", title: "Then instill Warlord Leader: Concentrated Liquid Fear", detail: "About 1.4 div: 2 Concentrated Liquid Fear + Liquid Paranoia (12:14 AM ET).", href: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22type%22%3A%22Concentrated%20Liquid%20Fear%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" },
+                { lead: "2d", title: "Warlord Leader: Liquid Paranoia", href: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22type%22%3A%22Liquid%20Paranoia%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" },
+                { lead: "3", title: "Fine Belt with minion Melee Splash, 12%+ cold", detail: "Must have \"Minions' Strikes have Melee Splash\" and at least 12% cold. Rapture Bond is a low-level Rawhide with no minion mods. 33 found, from 3 div.", href: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_3249412463%22%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_cold_resistance%22%2C%22value%22%3A%7B%22min%22%3A12%7D%7D%5D%7D%2C%7B%22type%22%3A%22count%22%2C%22value%22%3A%7B%22min%22%3A1%7D%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_3299347043%22%7D%2C%7B%22id%22%3A%22explicit.stat_3811191316%22%7D%5D%7D%5D%2C%22filters%22%3A%7B%22req_filters%22%3A%7B%22filters%22%3A%7B%22lvl%22%3A%7B%22max%22%3A88%7D%7D%7D%2C%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%7D%7D%7D%2C%22type%22%3A%22Fine%20Belt%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" },
+                { lead: "3b", title: "Fine Belt with minion Melee Splash, 12%+ cold, 50+ Life", detail: "28 found, from 6 div.", href: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_3249412463%22%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_cold_resistance%22%2C%22value%22%3A%7B%22min%22%3A12%7D%7D%2C%7B%22id%22%3A%22explicit.stat_3299347043%22%2C%22value%22%3A%7B%22min%22%3A50%7D%7D%5D%7D%5D%2C%22filters%22%3A%7B%22req_filters%22%3A%7B%22filters%22%3A%7B%22lvl%22%3A%7B%22max%22%3A88%7D%7D%7D%2C%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%7D%7D%7D%2C%22type%22%3A%22Fine%20Belt%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" },
+                { lead: "4", title: "Sceptre: cheaper step, Rattling Sceptre +3, increased Spirit, allies damage", detail: "Tempest Gnarl is +2 with 39% increased Spirit. Look for increased Spirit plus allies-in-Presence damage. From 8 chaos.", href: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_2162097452%22%2C%22value%22%3A%7B%22min%22%3A3%7D%7D%2C%7B%22id%22%3A%22explicit.stat_3984865854%22%7D%5D%7D%2C%7B%22type%22%3A%22count%22%2C%22value%22%3A%7B%22min%22%3A1%7D%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_1798257884%22%7D%2C%7B%22id%22%3A%22explicit.stat_1574590649%22%7D%5D%7D%5D%2C%22filters%22%3A%7B%22req_filters%22%3A%7B%22filters%22%3A%7B%22lvl%22%3A%7B%22max%22%3A88%7D%7D%7D%2C%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%7D%7D%7D%2C%22type%22%3A%22Rattling%20Sceptre%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" },
+                { lead: "4b", title: "Sceptre: better, Rattling Sceptre +4, increased Spirit, allies damage", detail: "From 3 div. Check the new sceptre keeps your Spirit high enough for all your minions.", href: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_2162097452%22%2C%22value%22%3A%7B%22min%22%3A4%7D%7D%2C%7B%22id%22%3A%22explicit.stat_3984865854%22%7D%5D%7D%2C%7B%22type%22%3A%22count%22%2C%22value%22%3A%7B%22min%22%3A1%7D%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_1798257884%22%7D%2C%7B%22id%22%3A%22explicit.stat_1574590649%22%7D%5D%7D%5D%2C%22filters%22%3A%7B%22req_filters%22%3A%7B%22filters%22%3A%7B%22lvl%22%3A%7B%22max%22%3A88%7D%7D%7D%2C%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%7D%7D%7D%2C%22type%22%3A%22Rattling%20Sceptre%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" },
+                { lead: "5", title: "Ring replacing Ghoul Band (last): cheap, 60+ Life, 10%+ chaos res", detail: "Same stats as ring 1. Needs about 2% fire, 23% cold and 7% lightning. 52 found, from 2 div.", href: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_3299347043%22%2C%22value%22%3A%7B%22min%22%3A60%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_chaos_resistance%22%2C%22value%22%3A%7B%22min%22%3A10%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_fire_resistance%22%2C%22value%22%3A%7B%22min%22%3A2%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_cold_resistance%22%2C%22value%22%3A%7B%22min%22%3A23%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_lightning_resistance%22%2C%22value%22%3A%7B%22min%22%3A7%7D%7D%5D%7D%2C%7B%22type%22%3A%22count%22%2C%22value%22%3A%7B%22min%22%3A1%7D%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_1589917703%22%7D%2C%7B%22id%22%3A%22explicit.stat_2337295272%22%7D%5D%7D%5D%2C%22filters%22%3A%7B%22req_filters%22%3A%7B%22filters%22%3A%7B%22lvl%22%3A%7B%22max%22%3A88%7D%7D%7D%2C%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22accessory.ring%22%7D%7D%7D%7D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" },
+                { lead: "5b", title: "Ring replacing Ghoul Band (last): better, 90+ Life, 15%+ chaos res", detail: "32 found, from 2 div.", href: "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_3299347043%22%2C%22value%22%3A%7B%22min%22%3A90%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_chaos_resistance%22%2C%22value%22%3A%7B%22min%22%3A15%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_fire_resistance%22%2C%22value%22%3A%7B%22min%22%3A2%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_cold_resistance%22%2C%22value%22%3A%7B%22min%22%3A23%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_lightning_resistance%22%2C%22value%22%3A%7B%22min%22%3A7%7D%7D%5D%7D%2C%7B%22type%22%3A%22count%22%2C%22value%22%3A%7B%22min%22%3A1%7D%2C%22filters%22%3A%5B%7B%22id%22%3A%22explicit.stat_1589917703%22%7D%2C%7B%22id%22%3A%22explicit.stat_2337295272%22%7D%5D%7D%5D%2C%22filters%22%3A%7B%22req_filters%22%3A%7B%22filters%22%3A%7B%22lvl%22%3A%7B%22max%22%3A88%7D%7D%7D%2C%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22accessory.ring%22%7D%7D%7D%7D%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D" },
               ]}
             />
           </Section>
-          <Section heading="Quick buys">
-            <Rows
-              rows={[
-                { title: "Amethyst Charm", detail: "Replaces the Staunching Charm while Chaos res is low.", href: L.charm },
-                { title: "Idol of Ralakesh", detail: "Helmet socket: 8% minion skill reservation efficiency.", href: L.ralakesh },
-                { title: "Uruk's Smelting", detail: "Ravenous Swarm support (~28.5 ex).", href: L.uruk },
-                { title: "Romira's Requital", detail: "Demon Magus support (~5 ex).", href: L.romira },
-                { title: "Uncut Skill Gem (Level 19)", detail: "~22 ex each.", href: L.uncut19 },
-                { title: "Uncut Skill Gem (Level 20)", detail: "Later, ~3.15 div.", href: L.uncut20 },
-                { title: "Primate Idol", detail: "Sceptre socket in Ghazzy's setups.", href: L.primate },
-                { title: "Rabbit Idol", detail: "Alternative sceptre idol.", href: L.rabbit },
+          <Section heading="Leave alone">
+            <BulletList
+              items={[
+                "Keep Muster on the Plague Harvesters, and keep Skeletal Brute and Vulnerability.",
+                "Gear that is fine: Prism Guardian, Bones of Ullr, Lavianga's Spirits, helmet.",
+                "Skip: Unearth, Snipers, Swarming Wasp.",
               ]}
             />
+          </Section>
+          <Section heading="Check in game">
+            <BulletList
+              items={[
+                "Quest rewards show as missing: Sisters of Garukhan (Spires of Deshar, +10% lightning resistance) and Goddess of Justice (Abandoned Prison, 2 choices).",
+              ]}
+            />
+            <Text>Guides compared: GhazzyTV spectre Infernalist, Maxroll Minion Army, SupernovaTV spectre.</Text>
           </Section>
         </>
       )}
-
-      {view === "trees" && (
+      {((chr === "minion" && view === "trees") || (chr === "duelist" && dview === "trees") || (chr === "lich" && lview === "trees") || (chr === "monk" && mview === "trees")) && (
         <>
           <Section heading="Core Atlas tree (75 points)">
             <Text>Core points can't be refunded, so take choice nodes on the safe option.</Text>
@@ -167,22 +333,17 @@ export default function App() {
         </>
       )}
 
-      {view === "fixes" && (
+      {chr === "minion" && view === "fixes" && (
         <>
+          <Section heading="Free and cheap fixes">
           <Section heading="Free and cheap fixes">
             <BulletList
               items={[
-                "Passive tree: 1 point from Pure Energy (30% ES), 1 point from both Budget jewel sockets, 1–2 points from two 15% ES smalls.",
-                "Swap the Staunching Charm for an Amethyst Charm.",
-                "Add 20% quality to helmet and gloves (both at 0%), and socket Idol of Ralakesh in the empty helmet socket.",
-                "Vulnerability: swap Magnified Area II for Heightened Curse.",
-                "Skeletal Storm Mage: add Overcharge (Controlled Destruction later).",
-                "Pain Offering: add Efficiency II as 4th support. Skeletal Cleric: add Last Gasp.",
-                "Ravenous Swarm: add Uruk's Smelting. Demon Magus: add Bonestorm and Romira's Requital.",
-                "Level 18 gems to 19 (~22 ex each). Skipping Unearth is fine.",
-                "Check in game that Gemcrust Skull (+40 Spirit) and Candlemass (+20 Life) were claimed.",
+                "Your upgrade list, with trade searches, is on the Gear & Trade tab.",
+                "Quest rewards that show as missing: Sisters of Garukhan (Spires of Deshar, +10% lightning resistance) and Goddess of Justice (Abandoned Prison, 2 choices). Check them in game.",
               ]}
             />
+          </Section>
           </Section>
           <Section heading="Tablet and Waystone cheat sheet">
             <Rows
@@ -200,33 +361,541 @@ export default function App() {
         </>
       )}
 
-      {view === "faction" && (
+      {((chr === "minion" && view === "faction") || (chr === "duelist" && dview === "faction") || (chr === "lich" && lview === "faction") || (chr === "monk" && mview === "faction")) && (
         <>
-          <Callout lead="#1 pick: your guild's faction">
-            No faction gives a character stat bonus or a passive-currency bonus, so the best pick is the faction your guild and duo partner join. Castles and the item rarity bonus are shared inside a faction.
+          <Callout lead="Your faction: Maraketh (Desert Rampart)">
+            Maraketh plays for numbers and control: a Heavy Infantry shield wall, Serpents and Tormentors that daze enemies, and Trading Posts that speed up troop production for your commanders.
           </Callout>
-          <Section heading="The three factions">
-            <Rows
-              rows={[
-                { title: "Ezomyte (River Keep)", detail: "Soldiers, knights, archers and healers. A front line you can back up with ranged units." },
-                { title: "Maraketh (Desert Rampart)", detail: "Faridun units and chimeras, faster troop production through Trading Posts." },
-                { title: "Karui (Island Stronghold)", detail: "Karui warriors and ancestral units, Jade-based equipment upgrades." },
+          <Section heading="Maraketh building unlock order">
+            <NumberedList
+              items={[
+                "Javelin Range I (free), then Spearfighter Garrison I (1,600 Supplies) for Faridun Spearwomen, the base troop for Heavy Infantry.",
+                "Red Guard Barracks I (2,800): trains Spearwomen into Faridun Heavy Infantry, the shield wall with 75% less ranged damage taken.",
+                "Trading Post I (4,800) early, then Trading Posts II–V (+10%, +10%, +10%, +20%, +20%) for +70% troop production to feed commanders.",
+                "Kabala Clan Hatchery I (2,600), Hatchery II (5,400), Kabala Spirit Lodge (8,000): Serpent Clan, then Bewitching Serpents, which daze enemy melee.",
+                "Lost Men Haven I (7,600): Faridun Tormentors, which daze enemy ranged troops.",
+                "Crimson Blade Hall I (2,400), then Sekhema's Keep (10,400): Faridun Butchers, strong melee damage and 100% more against Humans.",
+                "Red Guard Barracks II (9,600): Heavy Infantry costs 50% less Gold.",
+                "Blasphemous Spire (18,800): trains Javelineers into Faridun Corpse Striders (Power 21, 2,448 Life).",
+                "Chimera Rookery (37,800): Chained Chimera (Power 31, 4,912 Life, hits twice with fire). Build it once the rest of the army works.",
               ]}
             />
           </Section>
-          <Section heading="Same for every faction">
+          <Section heading="Best Maraketh core army">
+            <Rows
+              rows={[
+                { lead: "Front", title: "Faridun Heavy Infantry + Chained Chimeras", detail: "Use Faridun Corpse Striders in front until the Chimera Rookery is built." },
+                { lead: "Control", title: "Bewitching Serpents + Faridun Tormentors", detail: "Serpents daze enemy melee, Tormentors daze enemy ranged." },
+                { lead: "DPS", title: "Faridun Butchers", detail: "Raw melee damage, doubled against Humans." },
+              ]}
+            />
             <BulletList
               items={[
-                "Up to three commanders run maps with your troops and Waystones and bring back the rewards, keeping a cut of the gold.",
-                "Holding a castle gives its holder a big item rarity bonus and faction mates a smaller one, plus an Atlas starting point.",
-                "Solo: the smaller faction can pay more, since GGG wants defectors to a weak faction rewarded well.",
-                "Betray Faction unlocks after the endgame storyline, with a cooldown, and applies to every character in the league.",
+                "Refill standard troops at your Stronghold, which produces them over time; use Atlas Recruitment Outposts when you want Veteran (+50% Power) or Elite (+100% Power) troops.",
+                "Counters still win fights: Spearwomen deal 100% more to Beasts, Butchers 100% more to Humans, and mid-range Javelineers (melee damage) beat shield lines.",
+                "Castle sieges need a Catapult; put a shielded stack in front of it and defend the siege weapon.",
+                "Commanders (Althea, Vandros, Castrian): send more troops than the map needs, queue nearby maps, and collect loot in Spoils of Battle.",
+              ]}
+            />
+          </Section>
+          <Section heading="Swapping out campaign troops">
+            <NumberedList
+              items={[
+                "Talk to Varric and open the Mission Map.",
+                "Click the red banner icon at the bottom to open your Reserves.",
+                "Drag new Maraketh units from Reserves into your active army slots, and pull old campaign units back to Reserves (or spend leftovers on an easy commander map).",
+              ]}
+            />
+          </Section>
+          <Section heading="Other factions and shared rules">
+            <BulletList
+              items={[
+                "Ezomyte (River Keep): shield Soldiers, knights that deal double damage to Undead, ranged fire troops and healing Spriggans.",
+                "Karui (Island Stronghold): tanky melee warriors upgraded with Jade.",
+                "Commanders run maps with your troops and Waystones and bring back the rewards, keeping a cut of the gold. Holding a castle gives its holder a big item rarity bonus and faction mates a smaller one.",
               ]}
             />
           </Section>
         </>
       )}
-      <Footnote>Found by Grok Bot on Dec 20, 2026. Trees and factions from 1.0 guides (ConquestCapped, InsaneBuild, GamingCy, TheClick, Timesaver); trade links built from the live PoE 2 trade data.</Footnote>
+
+      {((chr === "minion" && view === "bosses") || (chr === "duelist" && dview === "bosses") || (chr === "lich" && lview === "bosses") || (chr === "monk" && mview === "bosses")) && (
+        <>
+          <Section heading="Arbiter of Ash (Burning Monolith)">
+            <Rows rows={[{ title: "Where", detail: "Burning Monolith in the Precursor Fortress. Quest fight uses Enigma Chamber fragments; repeats need Ancient, Faded and Weathered Crisis Fragments from the Iron, Copper and Stone Citadels." }]} />
+            <BulletList
+              items={[
+                "Circle Nuke: everything outside the circle explodes when the orb lands. Get inside; you can't roll through it.",
+                "Lane Nuke: lanes are drawn across the arena; run to the safe lane right away.",
+                "Six Circle Nuke: he marks six circles in sequence. Step into the first, wait for it to explode, then move to the next.",
+                "Phase 2 (below 50%): he heals to full with a sword. Twin Circle Beam Strike: wait outside, step in just before the blast. Touch both Dual Orbs to clear Blackflame and chilled ground.",
+                "Minion tip: your minions block and clear Ring Nova projectiles, so keep them between you and the fireball.",
+              ]}
+            />
+          </Section>
+          <Section heading="Precursor Citadels (tier 15+ Waystone, one attempt)">
+            <Section heading="Count Geonor (Iron Citadel)">
+              <BulletList
+                items={[
+                  "Impaling Charge: roll sideways when he points the sword, then wait for the frost sweep behind him.",
+                  "Blood Moon Requiem: blood pillars fall and add Corrupted Blood. Keep moving; save a flask for the last quarter.",
+                  "Putrid Wolf phase: Blood Slam and Frozen Upheaval, leave the red circle and icy patches.",
+                  "Fog phase: roll at the end of each poem line to dodge his dash. Bring a Thawing Charm.",
+                ]}
+              />
+            </Section>
+            <Section heading="Jamanra, the Abomination (Copper Citadel)">
+              <BulletList
+                items={[
+                  "Beacon Toss and Beacon Lightning: run past him to his back as the beacons fly.",
+                  "Sandstorm: run behind Sekhema Asala's shield and stay there.",
+                  "Below 50%: lightning strikes fall on embedded Obsidian Shards; keep away from every shard.",
+                  "Below 25%: Obsidian Turbine splits the arena; stay in the largest open part. Cap lightning resistance.",
+                ]}
+              />
+            </Section>
+            <Section heading="Doryani, Royal Thaumaturge (Stone Citadel)">
+              <BulletList
+                items={[
+                  "Vaal Flameblast: leave his feet and every Burning Orb before the channel ends.",
+                  "Mech phase: Ascension of the Vaal lasers sweep clockwise; stand to the right of them before they turn.",
+                  "Static Blast: stand inside the static circle, where it does no damage.",
+                  "Flight phase: Doryani's Fist slams a very large area. Run along the arena edge and roll out when the fist slows.",
+                ]}
+              />
+            </Section>
+          </Section>
+          <Section heading="Arbiter of Divinity (Origin Tower)">
+            <Rows rows={[{ title: "Where", detail: "Origin Tower, area level 79. Combine the Origin Spark (Phyx, Patriarch Halls) and Origin Cradle (Phya, Matriarch Halls) into an Origin Core." }]} />
+            <BulletList
+              items={[
+                "Leap and divine slam: leave the circle while he's in the air.",
+                "Lightning orbs: step out of the electric circle and weave between the orbs.",
+                "Phase 2 (~40%): he heals to full. Grab a golden Divine Power orb to fight his clones.",
+                "Rain of Divine Lightning: stand in the gaps, not next to a clone. Cap lightning resistance.",
+              ]}
+            />
+          </Section>
+          <Section heading="Sevira, Sovereign of Silas (league pinnacle)">
+            <Rows rows={[{ title: "Where", detail: "The Sanguar Sanctuary, area level 80. Beat the three Castle Warlords for Sevira's three Signets, win her army battle, then place the signets in the Bloodbound Guardians." }]} />
+            <BulletList
+              items={[
+                "All her damage is physical: resistances don't help, a big life/ES pool does.",
+                "Bite (~every 12 s) and bat slam can't be blocked; move out or dodge roll.",
+                "Bat swarms pour in from both sides: back away and keep backing up.",
+                "Phase 2: blood floods the arena into a cross. Bats sweep one lane at a time; step into the other bar. Keep out of red areas.",
+                "Vault: pick up the Sanguar Vault Key, then walk past the door at the end instead of clicking it.",
+              ]}
+            />
+          </Section>
+          <Section heading="Xesht, We That Are One (Breach)">
+            <Rows rows={[{ title: "Where", detail: "Place a Breachlord Sac next to The Dreamer at the Monastery of the Keepers. Keep the Breach timer up on the way in." }]} />
+            <BulletList
+              items={[
+                "Hand Smash: purple hand-shaped shadow marks the hardest hit. Dodge to the side of the hand.",
+                "Burrow: run wide circles around the arena edge until his ground slices finish.",
+                "Esh Summon: dodge toward the blue hand through the lightning ring, or outrange it.",
+                "At ~50% he stops under a purple portal: the safest damage window. Phase 2 adds Arm Smashes from floor portals.",
+              ]}
+            />
+          </Section>
+          <Section heading="King in the Mists (Ritual)">
+            <Rows rows={[{ title: "Where", detail: "Crux of Nothingness, opened with An Audience with the King." }]} />
+            <BulletList
+              items={[
+                "Mostly chaos and physical damage: get chaos resistance up, and stay off the raised platforms (Portent Vapors).",
+                "Kill Affliction Totems and Mystic Fetishes as soon as they appear.",
+                "Ritual of Meditation (red): stand still for the last seconds. Ritual of Dance (purple): keep moving.",
+                "At 25% life: Wildwood maze. Follow the glowing wisps to the purple portal while Branching Affliction ticks.",
+                "Phase 3: kite the Rat Tornado away from the King.",
+              ]}
+            />
+          </Section>
+          <Section heading="The Bodach (Ritual pinnacle)">
+            <Rows rows={[{ title: "Where", detail: "Effigy in Caer Tarth: five Rite effigy pieces (quest) or 5 Call of the Shadows." }]} />
+            <BulletList
+              items={[
+                "Phase 1: stay on the lit ground; the darkness deals heavy physical damage over time.",
+                "Shadow Breath: get out of the beam and move with its sweep.",
+                "Wisp run: follow the green wisp paths and dodge projectiles that can knock you into the darkness.",
+                "Last phase: leave each Combo Slam circle; don't stand directly behind him (Rake). Blue orb freezes him for a damage window.",
+              ]}
+            />
+          </Section>
+          <Section heading="Olroth and The Aberration (Expedition)">
+            <Rows rows={[{ title: "Where", detail: "Olroth: Obscure Island on the ocean, charted with Logbooks. He drops Shattered Triskelion; reforge it and bring it to Makoru at the Ruins of Kingsmarch for The Aberration." }]} />
+            <BulletList
+              items={[
+                "Olroth Chilling Slam leaves a Frost Bomb that keeps detonating; move off it.",
+                "Starfire: on the voice line, a beam crosses the arena centre. Starfall Boomerang: dodge past him and stay out until the sword returns and explodes.",
+                "Olroth revives with ~70% life after the first kill.",
+                "Aberration: underground projectiles follow you and spike up; Spikes Combo drops spikes ~1 s after the slam. Below ~30–40% his webs spawn spinning blades when crossed.",
+              ]}
+            />
+          </Section>
+          <Section heading="Vessel of Kulemak (Abyss pinnacle)">
+            <Rows rows={[{ title: "Where", detail: "Black Cathedral, by jumping into the Well of Souls with Kulemak's Invitation (from Tasgul or Vandroth)." }]} />
+            <BulletList
+              items={[
+                "Arena-wide Cleave: leave the wind-marked rectangle, or follow the first cold wave across.",
+                "Eyebeam: move sideways out of the line when he speaks (\"Vision... of endless hate\").",
+                "Kulemak's Inferno: stay inside the moving ring. Engulfing Darkness: run to the one safe circle.",
+                "After each death you can take the Finger (end) or steal a Lich's power (revive, stronger). Full power: keep moving from Fissure Orbs; desecrated pools stop recovery.",
+              ]}
+            />
+          </Section>
+          <Section heading="Tangmazu, the Raven Trickster (Delirium)">
+            <Rows rows={[{ title: "Where", detail: "Use a Raven's Reflection (from the Simulacrum) at the Withered Willow to open the Paracosm." }]} />
+            <BulletList
+              items={[
+                "Storm Call marks your spot with lightning; move before it explodes.",
+                "Mirror demons attack in lines from the side mirrors; dodge sideways and watch which mirror lights up.",
+                "At 75% he heals to full and absorbs the mirrors.",
+                "Phase 2: Enhanced Fireball bounces off the wall, so move again after dodging. Roll out of Ground Slam before it detonates.",
+              ]}
+            />
+          </Section>
+        </>
+      )}
+      {chr === "duelist" && dview === "duelist" && (
+        <>
+          <Callout lead="Eviscerate Master at Arms (Duelist), level 28">
+            Leveling uniques you can use from here to early maps. Each unique name opens the PoE 2 trade search for Conquerors of Wraeclast, cheapest first. Prices are approximate poe.ninja values from Dec 20.
+          </Callout>
+          <Section heading="Level 28 to endgame">
+            <Rows
+              rows={[
+                { lead: "28", title: "Now: Charged Slash", detail: "Hold Bloodied Blade to enter Ready Stance, then Charged Slash. Infernal Cry before it on bosses; open boss fights with Skewer." },
+                { lead: "41", title: "Eviscerate swap + Greentusk", detail: "Engage builds Frenzy Charges, Eviscerate spends them to dash and slash. Greentusk (owned, req 10) lets Engage make Frenzy Charges without parrying." },
+                { lead: "52+", title: "Campaign end and early maps", detail: "Move into rares with Life, capped resistances and a high-pDPS 2H sword. Sable Edge (65) and Daresso's Defiance (58) are the endgame unique options." },
+              ]}
+            />
+          </Section>
+          <Section heading="When to swap to rares">
+            <BulletList
+              items={[
+                "Two Hand Sword: Maxroll says look for high Physical damage and +level of all Melee Skills, and raw damage matters more than speed. Replace a unique sword as soon as a rare beats its physical DPS.",
+                "Armour and jewellery: drop leveling uniques once a rare gives more Life and the resistances you need for 75%, and a body armour with high Life and Armour. Keep movement speed on boots.",
+                "Keep longer: Greentusk stays the engine of the build. Darkray Vectors (+1 Frenzy Charge) and Serpent's Egg stay useful while Eviscerate is your damage skill.",
+              ]}
+            />
+          </Section>
+          <Section heading="Weapons (level 10–65)">
+            <Rows
+              rows={[
+                { title: "Greentusk", lead: "OWNED", detail: "Off-hand / Weapon Set 2 sword · Req level 10 · Lets Engage generate Frenzy Charges without parrying first. Maxroll's Eviscerate swap equips it from level 41. A second one in the other off-hand makes Engage apply Parried on hit (+50% damage taken or more)." },
+                { title: "Edge of Confluence", lead: "~1 ex", detail: "Two Hand Sword · Req level 27 · 80–120% increased Physical Damage and 10–20% attack speed; Sand Disk hits inflict Wind Blades, which fits the Sandblast / Slicing Winds setup. Cheap stopgap until a better rare 2H sword.", href: D["Edge of Confluence"] },
+                { title: "Hiltless", lead: "~2 ex", detail: "Two Hand Sword · Req level 27 · 90–130% increased Physical Damage and attack speed, but every attack costs 8% of your max Life as Blood Loss. Only if you can sustain it.", href: D["Hiltless"] },
+              ]}
+            />
+          </Section>
+          <Section heading="Still worth wearing at level 28 (required level 27 or lower)">
+            <Rows
+              rows={[
+                { title: "Seven-League Step", lead: "~263 ex", detail: "Boots · Req level 1 · 40% increased Movement Speed, nothing else. Fast but pricey.", href: D["Seven-League Step"] },
+                { title: "Tabula Rasa", lead: "~130 ex", detail: "Body Armour · Req level 1 · Six Jewel sockets. Costs more than most leveling uniques.", href: D["Tabula Rasa"] },
+                { title: "Blackheart", lead: "~3 ex", detail: "Ring · Req level 1 · Added Physical and Chaos damage to Attacks, 25% chance to Intimidate on Hit.", href: D["Blackheart"] },
+                { title: "Glowswarm", lead: "~1 ex", detail: "Ring · Req level 1 · Mana and a self-refilling Mana Flask if mana runs dry.", href: D["Glowswarm"] },
+                { title: "Blackbraid", lead: "~29 ex", detail: "Body Armour · Req level 4 · +100–150% of Armour also applies to Elemental Damage, the stat Maxroll calls out for this build, plus 10% all res.", href: D["Blackbraid"] },
+                { title: "Crown of the Victor", lead: "~15 ex", detail: "Helmet · Req level 5 · +1 to Level of all Skills, plus Life and Mana per kill.", href: D["Crown of the Victor"] },
+                { title: "Valako's Roar", lead: "~1 ex", detail: "Charm · Req level 5 · Topaz Charm that grants a Frenzy Charge on use.", href: D["Valako's Roar"] },
+                { title: "Jarngreipr", lead: "~1 ex", detail: "Gloves · Req level 6 · Life, attack speed, added Physical; Strength covers other attribute needs of melee weapons and skills.", href: D["Jarngreipr"] },
+                { title: "Carnage Heart", lead: "~5 ex", detail: "Amulet · Req level 8 · Leeches 25% of Physical Attack Damage as Life, 50% increased Damage while Leeching, all res; 20% reduced max Life.", href: D["Carnage Heart"] },
+                { title: "Surefooted Sigil", lead: "~13 ex", detail: "Amulet · Req level 8 · Life, Dexterity, +1 metre Dodge Roll distance.", href: D["Surefooted Sigil"] },
+                { title: "Goldrim", lead: "~15 ex", detail: "Helmet · Req level 10 · +25–35% to all Elemental Resistances. Fixes early resistance holes.", href: D["Goldrim"] },
+                { title: "Wanderlust", lead: "~3 ex", detail: "Boots · Req level 11 · 20% increased Movement Speed and unaffected by Slows. Still the cheap speed pick at 28 if your boots have no movement speed.", href: D["Wanderlust"] },
+                { title: "Darkray Vectors", lead: "~3 ex", detail: "Boots · Req level 16 · +1 to Maximum Frenzy Charges and 5% movement speed per Frenzy Charge. More Frenzy Charges means a longer Eviscerate chain.", href: D["Darkray Vectors"] },
+                { title: "Beetlebite", lead: "~1 ex", detail: "Boots · Req level 16 · 15–20% movement speed plus added Physical Damage to Attacks.", href: D["Beetlebite"] },
+                { title: "Black Sun Crest", lead: "~1 ex", detail: "Helmet · Req level 16 · Armour and 5–15% increased Strength, Dexterity and Intelligence.", href: D["Black Sun Crest"] },
+                { title: "Lochtonial Caress", lead: "~1 ex", detail: "Gloves · Req level 16 · 10–15% increased Skill Speed and Life; lowers max Mana.", href: D["Lochtonial Caress"] },
+                { title: "Titanrot Cataphract", lead: "~1 ex", detail: "Body Armour · Req level 20 · 400–500% increased Armour and increased Strength; no Life Regeneration, can't be Light Stunned.", href: D["Titanrot Cataphract"] },
+                { title: "Goregirdle", lead: "~2 ex", detail: "Belt · Req level 24 · Defends with 200% of Armour, Strength, Life regeneration.", href: D["Goregirdle"] },
+                { title: "Molten Tenet", lead: "~13 ex", detail: "Belt · Req level 24 · 10% of Physical Damage as Extra Fire, Fire res, Armour applies to Fire Damage.", href: D["Molten Tenet"] },
+                { title: "Astramentis", lead: "~267 ex", detail: "Amulet · Req level 24 · +50–100 to all Attributes. Expensive for leveling.", href: D["Astramentis"] },
+                { title: "Death Rush", lead: "~2 ex", detail: "Ring · Req level 26 · Onslaught for 4 seconds on Kill, 5% Physical Attack Damage leeched as Life, Accuracy.", href: D["Death Rush"] },
+                { title: "Thief's Torment", lead: "~3 ex", detail: "Ring · Req level 26 · 25 Life and 15 Mana per Enemy Hit with Attacks, all res; can't use the other ring.", href: D["Thief's Torment"] },
+                { title: "Trampletoe", lead: "~29 ex", detail: "Boots · Req level 27 · 20% movement speed, Armour, and overkill damage splashes to nearby enemies.", href: D["Trampletoe"] },
+                { title: "Thrillsteel", lead: "~15 ex", detail: "Helmet · Req level 27 · Permanent Onslaught. Competes with Crown of the Victor and Goldrim.", href: D["Thrillsteel"] },
+              ]}
+            />
+          </Section>
+          <Section heading="Level 28–40">
+            <Rows
+              rows={[
+                { title: "Thunderstep", lead: "~15 ex", detail: "Boots · Req level 28 · 15–25% movement speed, +3–5% max Lightning res, Lightning res.", href: D["Thunderstep"] },
+                { title: "Ryslatha's Coil", lead: "~40 ex", detail: "Belt · Req level 31 · 30–40% more maximum Physical Attack Damage (30% less minimum), +80–100 Life.", href: D["Ryslatha's Coil"] },
+                { title: "Bushwhack", lead: "~1 ex", detail: "Boots · Req level 33 · 15–25% movement speed and Dexterity; Physical Damage is Pinning.", href: D["Bushwhack"] },
+                { title: "Cornathaum", lead: "~29 ex", detail: "Helmet · Req level 33 · 5% increased Experience gain, Intelligence, rarity.", href: D["Cornathaum"] },
+                { title: "Belly of the Beast", lead: "~15 ex", detail: "Body Armour · Req level 33 · +100–150 Life, instant flask recovery that can overflow max Life.", href: D["Belly of the Beast"] },
+                { title: "The Rat Cage", lead: "~1 ex", detail: "Body Armour · Req level 33 · +300 maximum Life; Fire damage from hits taken as Physical.", href: D["The Rat Cage"] },
+                { title: "Deathblow", lead: "~4 ex", detail: "Gloves · Req level 33 · Culling Strike, attack speed, Life and Mana per kill.", href: D["Deathblow"] },
+                { title: "Atziri's Acuity", lead: "~15 ex", detail: "Gloves · Req level 33 · +100–150 Life, 10% Physical Attack Damage leeched as Life, Blood Loss on hit, Vaal Pact.", href: D["Atziri's Acuity"] },
+                { title: "Serpent's Egg", lead: "~4 ex", detail: "Amulet · Req level 35 · Gain an additional Charge when you gain a Charge, so Engage gives more Frenzy Charges. Chaos res, attributes.", href: D["Serpent's Egg"] },
+              ]}
+            />
+          </Section>
+          <Section heading="Level 50+ and early maps">
+            <Rows
+              rows={[
+                { title: "Waistgate", lead: "~1 ex", detail: "Belt · Req level 50 · Life, Mana, stun threshold, better flask recovery.", href: D["Waistgate"] },
+                { title: "Daresso's Defiance", lead: "~1 ex", detail: "Body Armour · Req level 58 · Each Frenzy Charge you consume gives Daresso's Dance: 2% increased Skill Speed and Deflection, up to 10 stacks. Eviscerate consumes Frenzy Charges.", href: D["Daresso's Defiance"] },
+                { title: "Sable Edge", lead: "~198 ex", detail: "Two Hand Sword · Req level 65 · Endgame 2H sword: 250–350% increased Physical Damage, +2–3 to all Melee Skills, life leech. Compare its pDPS with a rare.", href: D["Sable Edge"] },
+              ]}
+            />
+          </Section>
+          <Footnote>Item mods, slots and required levels from poe2db (1.0); build notes from the Maxroll Eviscerate Master at Arms guide; leveling picks from the ConquestCapped 1.0 leveling uniques guide; prices from poe.ninja.</Footnote>
+        </>
+      )}
+      {chr === "lich" && lview === "lich-level" && (
+        <>
+          <Callout lead="Lich (Chaos DoT), ED + Contagion">
+            From DeadRabbit's Mobalytics guide "[1.0] ED Contagion Lich League Starter". Essence Drain applies the Chaos DoT, Contagion spreads it, Dark Effigy and Despair add clear and boss damage.
+          </Callout>
+          <Section heading="Campaign roadmap">
+            <Rows
+              rows={[
+                { lead: "A1", title: "Act 1: Contagion, then Essence Drain", detail: "Contagion + Entangle to clear, Volcano for single target until Essence Drain, then Bonestorm. Gem level priority: Essence Drain > Contagion > Bonestorm. Use Chaos Bolt from a Withered Wand to stack Wither on bosses." },
+                { lead: "A2", title: "Act 2: Soulless Form", detail: "First ascendancy. Zenith I + Considered Casting on Bonestorm. Lesser Jeweller's Orb (Buried Shrines): first to Bonestorm, next to Chain II on Essence Drain. Quality: Bonestorm > Essence Drain. Split weapon sets: Chaos skills on set 1, physical on set 2." },
+                { lead: "A3", title: "Act 3: Eternal Life, Dark Effigy, curses", detail: "Second ascendancy: Eternal Life. Level 31 with level 9 gems: Dark Effigy, Despair, Blasphemy (Temporal Chains). Rending Staff (level 33) grants Soulrend." },
+                { lead: "A4", title: "Act 4 to endgame: drop Bonestorm", detail: "Swap Bonestorm for Soulrend (Rending Staff) or Soul Extraction. Greater Jeweller's Orb (Ngakanu) goes to Essence Drain. Quality: Essence Drain. Later ascendancy: Rupture the Soul. Skip Eldritch Empowerment until its bug is fixed. Rotation: Dark Effigy > Essence Drain > Contagion > Soul Extraction / Soulrend." },
+                { lead: "Maps", title: "Early endgame (full life), then low-life", detail: "Early endgame: Atziri's Disdain, high-ES gear, Darkness Enthroned. Low-life endgame: Visage of Ayah + Lifetap, optional Wondertrap." },
+              ]}
+            />
+          </Section>
+          <Section heading="Leveling gear priorities">
+            <BulletList
+              items={[
+                "Stat priority: +Chaos / all Spell Skills > spell / Chaos damage > max Life > resistances (Cold in Act 1, Lightning in Act 2) > Armour / ES.",
+                "Weapon ilvl breakpoints: 18 = +2 Chaos wand · 25 = +3 staff / +2 wand · 28 = staff +2 all spells · 36 = +4 staff / +3 wand.",
+                "Check vendors often for +Chaos level gear, movement speed boots, Life and resistances.",
+              ]}
+            />
+            <Text>Vendor regex (paste into the vendor search bar to highlight Life, Movement Speed and +Spell Level gear):</Text>
+            <Text>`\d+% i.+mov|^\+.*ills$|\d.+m life`</Text>
+          </Section>
+          <Section heading="Gem quality order">
+            <Text>Guide: Act 2 quality Bonestorm before Essence Drain; from Act 4 quality Essence Drain. Suggested order after that, by the 1.0 quality effects:</Text>
+            <NumberedList
+              items={[
+                "Essence Drain: +1 second to Debuff duration (20%). Main damage.",
+                "Bonestorm: 10% more Cast Speed. Only while you still use it (Acts 2–3).",
+                "Contagion: targets 2 additional Enemies when Cast. Better pack spread.",
+                "Despair: 10% increased Curse Magnitudes.",
+                "Temporal Chains (in Blasphemy): 10% increased Curse Magnitudes.",
+                "Blasphemy: 10% increased Reservation Efficiency.",
+                "Withering Presence: Withered duration +1 second.",
+                "Dark Effigy: +0.2 metres Impact radius. Small gain.",
+                "Soul Extraction: 20% increased cone angle. Soulrend: +0.2 seconds Debuff duration. Small gains.",
+              ]}
+            />
+          </Section>
+          <Section heading="Gem level priority">
+            <BulletList
+              items={[
+                "Leveling: Essence Drain > Contagion > Bonestorm.",
+                "Endgame damage scaling: Chaos Spell levels > spell damage > Wither magnitude > Decay > curse magnitude > Cast Speed.",
+              ]}
+            />
+          </Section>
+          <Callout lead="Farming: Abyss + Breach">
+            Your Abyss + Breach farming, with some Expedition, fits this build well: Contagion + Essence Drain chains through whole Breach and Abyss packs. In Expedition, watch remnants that make monsters Chaos Immune.
+          </Callout>
+        </>
+      )}
+
+      {chr === "lich" && lview === "lich-gear" && (
+        <>
+          <Section heading="Gear upgrade order">
+            <Text>Campaign to early endgame to low-life endgame. Search rows open PoE 2 trade for Conquerors of Wraeclast, cheapest first.</Text>
+            <Rows
+              rows={[
+                { lead: "1", title: "Weapon: +Chaos Spell Skills staff or wand", detail: "Biggest damage upgrade all game. Breakpoints: ilvl 18 +2 wand, ilvl 25 +3 staff / +2 wand, ilvl 28 staff +2 all spells, ilvl 36 +4 staff / +3 wand. Rending Staff (level 33) grants Soulrend." },
+                { title: "Search: Staff: +2 or more Chaos Spell Skills", href: LC["g0_0"] },
+                { title: "Search: Wand: +2 or more Chaos Spell Skills", href: LC["g0_1"] },
+                { lead: "2", title: "Focus (with a wand): +Spell Skills, spell damage", detail: "Wand setups want a focus with +1 all Spell Skills and more Spell Damage." },
+                { title: "Search: Focus: +1 or more Spell Skills", href: LC["g1_0"] },
+                { lead: "3", title: "Helmet: Atziri's Disdain (level 40)", detail: "Core endgame helmet: 10–15% of maximum Life as extra maximum Energy Shield." },
+                { title: "Search: Atziri's Disdain", href: LC["g2_0"] },
+                { lead: "4", title: "Body armour: high ES (Flowing Raiment), ES armour, capped Chaos and elemental res", detail: "Flowing Raiment is the recommended ES body (level 70). Body, gloves, boots and belt: high ES first, then resistances, then Life." },
+                { title: "Search: Flowing Raiment, high ES", href: LC["g3_0"] },
+                { title: "Search: Any ES body, Chaos res", href: LC["g3_1"] },
+                { lead: "5", title: "Amulet: +Chaos Spell Skills, ES, Spirit", detail: "Priority: +Chaos Spell Skills, then Energy Shield. Spirit helps run Blasphemy and auras." },
+                { title: "Search: Amulet: +1 Chaos Spell Skills, ES", href: LC["g4_0"] },
+                { lead: "6", title: "Belt: Darkness Enthroned (level 62) + runes", detail: "Fine Belt whose 2 augment sockets count as body armour sockets, with 50–100% increased effect of socketed augments." },
+                { title: "Search: Darkness Enthroned", href: LC["g5_0"] },
+                { lead: "7", title: "Rings: Chaos damage, Cast Speed, resistances, Life", detail: "Cap all resistances including Chaos." },
+                { title: "Search: Ring: Chaos damage + Cast Speed", href: LC["g6_0"] },
+                { lead: "8", title: "Low-life swap: Visage of Ayah + Lifetap", detail: "Low-life endgame setup uses Visage of Ayah (Eldritch Battery) with Lifetap; Wondertrap is optional." },
+                { title: "Search: Visage of Ayah", href: LC["g7_0"] },
+                { title: "Search: Wondertrap", href: LC["g7_1"] },
+                { lead: "9", title: "Jewels: % maximum ES, spell/chaos damage, Cast Speed", detail: "Increased Withered Magnitude jewels help single target." },
+                { title: "Search: % max ES jewels", href: LC["g8_0"] },
+                { title: "Search: Withered Magnitude jewels", href: LC["g8_1"] },
+              ]}
+            />
+          </Section>
+          <Section heading="Best leveling uniques for Chaos DoT Lich">
+            <Text>Mods, slots and required levels from poe2db (1.0); prices are approximate poe.ninja values from Dec 20. Each name opens its trade search.</Text>
+          </Section>
+          <Section heading="Leveling (required level 1–11)">
+            <Rows
+              rows={[
+                { title: "The Wicked Quill", lead: "~1 ex", detail: "Wand · Req level 1 · 31–41% more Spell Damage, 25% chance to Wither on spell hit, Chaos res, Mana. Grants Chaos Bolt for Wither stacks on bosses.", href: LC["u_The Wicked Quill"] },
+                { title: "Deathrattle", lead: "~5 ex", detail: "Focus · Req level 1 · 13–16% more Spell Damage, ES, chance to restart ES recharge on kill.", href: LC["u_Deathrattle"] },
+                { title: "Ghostwrithe", lead: "~15 ex", detail: "Body Armour · Req level 1 · +100 ES, 29–37% Chaos res, 35% of maximum Life converted to Energy Shield.", href: LC["u_Ghostwrithe"] },
+                { title: "Midnight Braid", lead: "~1 ex", detail: "Belt · Req level 1 · Mana, all res, 50% of damage taken recouped as Mana, Arcane Surge on Mana Flask. Helps the build's mana hunger.", href: LC["u_Midnight Braid"] },
+                { title: "Doedre's Damning", lead: "~5 ex", detail: "Ring · Req level 1 · Lets you apply an additional Curse; Mana, all res, Mana on kill.", href: LC["u_Doedre's Damning"] },
+                { title: "Glowswarm", lead: "~1 ex", detail: "Ring · Req level 1 · Mana and a self-refilling Mana Flask; Mana Flask use grants Guard.", href: LC["u_Glowswarm"] },
+                { title: "Lifesprig", lead: "~1 ex", detail: "Wand · Req level 2 · +1–3 to Level of all Spell Skills, Cast Speed, Life regen after casting. Its level requirement rises with item level.", href: LC["u_Lifesprig"] },
+                { title: "Crown of the Victor", lead: "~15 ex", detail: "Helmet · Req level 5 · +1 to Level of all Skills, Life and Mana per kill.", href: LC["u_Crown of the Victor"] },
+                { title: "Effigy of Cruelty", lead: "~1 ex", detail: "Focus · Req level 10 · 13–18% more Spell Damage, Chaos res, ES.", href: LC["u_Effigy of Cruelty"] },
+                { title: "Goldrim", lead: "~15 ex", detail: "Helmet · Req level 10 · +25–35% to all Elemental Resistances.", href: LC["u_Goldrim"] },
+                { title: "Wanderlust", lead: "~3 ex", detail: "Boots · Req level 11 · 20% increased Movement Speed, unaffected by Slows.", href: LC["u_Wanderlust"] },
+              ]}
+            />
+          </Section>
+          <Section heading="Level 16–40">
+            <Rows
+              rows={[
+                { title: "Visage of Ayah", lead: "~1 ex", detail: "Helmet · Req level 16 · ES, Lightning res, Eldritch Battery. Later used in the low-life setup.", href: LC["u_Visage of Ayah"] },
+                { title: "Wondertrap", lead: "~1 ex", detail: "Boots · Req level 27 · Movement speed, ES, attributes. Optional for low-life.", href: LC["u_Wondertrap"] },
+                { title: "Cursecarver", lead: "~1 ex", detail: "Wand · Req level 33 · 34–44% more Spell Damage, Cast Speed, +4 to a random Curse skill's level.", href: LC["u_Cursecarver"] },
+              ]}
+            />
+          </Section>
+          <Section heading="Endgame uniques (level 40–62)">
+            <Rows
+              rows={[
+                { title: "Atziri's Disdain", lead: "~1 ex", detail: "Helmet · Req level 40 · Core: 10–15% of maximum Life as extra maximum Energy Shield.", href: LC["u_Atziri's Disdain"] },
+                { title: "Vile Communion", lead: "~1 ex", detail: "Amulet · Req level 53 · +1 to Level of all Chaos Spell Skills; spells cost Mana Flask charges for more Chaos damage over time.", href: LC["u_Vile Communion"] },
+                { title: "Darkness Enthroned", lead: "~2 ex", detail: "Belt · Req level 62 · Body-armour-style augment sockets with 50–100% increased effect.", href: LC["u_Darkness Enthroned"] },
+              ]}
+            />
+          </Section>
+          <Callout lead="When to swap to rares">
+            Once a rare staff or wand has higher +Chaos Spell Skills, and once rare ES gear gives more Energy Shield plus the resistances to cap all resistances including Chaos. Atziri's Disdain (40) and Darkness Enthroned (62) stay into endgame.
+          </Callout>
+        </>
+      )}
+      {chr === "monk" && mview === "monk-level" && (
+        <>
+          <Callout lead="Monk, Radiance Acolyte of Chayula">
+            From the Solved Exile guide "Radiance Acolyte of Chayula" (Level 87) and its 5 build files: 19 Points (RF swap at lvl 16), 35, 60, 85 Points and Current. Level with staves, Candlemaker's Incinerate and Radiance from Radiant Grief, then swap to Collapsing Horizon quarterstaff in endgame.
+          </Callout>
+          <Section heading="Milestone roadmap">
+            <Rows
+              rows={[
+                { lead: "19", title: "19 Points: RF / Radiance swap at level 16", detail: "Gear: Dusk Vigil (Ashen Staff) in both weapon sets, Edyrn's Tusks body, Seven-League Step boots; Igniferis is slotted but needs level 65. No skill gems in this file: damage comes from the staff (Firebolt, Ember Fusillade). At level 16 equip Radiant Grief, which grants Radiance, and switch to the 35 Points setup. Ascendancy: none yet (only the Acolyte of Chayula start). Tree notables: Elemental Force, Affliction Enforcer. Attribute nodes: 7 Dexterity, 6 Intelligence." },
+                { lead: "35", title: "35 Points: Candlemaker's Incinerate + Radiance", detail: "Gear: The Searing Touch staff, Radiant Grief helmet, Blueflame Bracers gloves, Edyrn's Tusks, Seven-League Step (+ Igniferis slotted). Skills: Candlemaker's Incinerate (level 8) + Burgeon II, Arcane Tempo II, Ignition II, Considered Casting, Deliberation; Archon of Chayula (level 20). Ascendancy: Waking Dream (grants Into the Breach). New notables: Firestarter, Slow Burn, Empowering Remnants." },
+                { lead: "60", title: "60 Points: same gear and gems", detail: "Same loadout and skills as 35 Points. Ascendancy adds Lucid Dreaming (remnants 50% increased effect, collected from 50% further away). New notables: Inescapable Cold, Climate Change, Echoing Frost, Endless Blizzard, Echoing Flames, Remnant Attraction." },
+                { lead: "85", title: "85 Points: add Solerai's Radiance", detail: "Adds Solerai's Radiance belt (Blazing Glare, charm slots); otherwise same gear and skills. Ascendancy adds Chayula's Gift (+10% max Chaos res, 20% of physical damage taken as Chaos, Chaos res doubled). New notables: Overexposure, Stormbreaker, Ingenuity, Infused Flesh, Flow of Life, Flow of Time, Echoing Thunder; 3 jewel sockets." },
+                { lead: "End", title: "Current: endgame quarterstaff setup", detail: "Weapon swaps to Collapsing Horizon (Aeonic Quarterstaff). Fireflower replaces Igniferis; Sacrosanctum (Runemastered) replaces Edyrn's Tusks; Blueflame Bracers is the Runemastered version, boots are rare Sekhema Sandals; rings Cracklecreep + rare Topaz Ring. Skills move to Hand of Chayula, Blasphemy, Withering Presence, Archon of Chayula and Into the Breach. Ascendancy adds Archon of Chayula. New notables focus on Energy Shield and Recoup: Patient Barrier, Enhanced Barrier, Dampening Shield, Heavy Buffer, Storm Driven, Loose / Taut / Pliable / Glazed Flesh, Pure Energy." },
+              ]}
+            />
+          </Section>
+          <Section heading="Skills and supports">
+            <Rows
+              rows={[
+                { lead: "19", title: "19 Points", detail: "No skill gems listed. Dusk Vigil grants Firebolt and Ember Fusillade (triggered when you cast a spell)." },
+                { lead: "35–85", title: "35 / 60 / 85 Points", detail: "Candlemaker's Incinerate (level 8): Burgeon II, Arcane Tempo II, Ignition II, Considered Casting, Deliberation. Archon of Chayula (level 20): no supports. Radiance comes from Radiant Grief; Solar Orb from The Searing Touch; Frostflame from Blueflame Bracers." },
+                { lead: "End", title: "Current (endgame)", detail: "Hand of Chayula (19, 20% quality): Charged Mark, Eternal Mark · Blasphemy (19): Ritualistic Curse · Withering Presence (18, 20% quality): Persistence II, Vitality, Warm Blooded · Archon of Chayula (19): Withering Touch, Elemental Focus, Persistence II, Culling Strike II · Into the Breach (19): Dissipate II, Additional Remnant II, Interlude II. Radiance (Radiant Grief), Blazing Glare (Solerai's Radiance) and Frostflame (Blueflame Bracers) are granted by gear." },
+              ]}
+            />
+          </Section>
+          <Section heading="Ascendancy order">
+            <Rows
+              rows={[
+                { lead: "19", title: "19 Points", detail: "None yet (Acolyte of Chayula start only)." },
+                { lead: "35", title: "35 Points", detail: "Waking Dream (grants Into the Breach)." },
+                { lead: "60", title: "60 Points", detail: "Waking Dream → Lucid Dreaming." },
+                { lead: "85", title: "85 Points", detail: "Waking Dream → Lucid Dreaming → Chayula's Gift." },
+                { lead: "End", title: "Current", detail: "Waking Dream → Lucid Dreaming → Chayula's Gift → Archon of Chayula (grants Archon of Chayula)." },
+              ]}
+            />
+          </Section>
+          <Section heading="Weapon swap">
+            <BulletList
+              items={[
+                "19 Points: staves. Dusk Vigil (Ashen Staff) in both weapon sets 1 and 2.",
+                "From the level 16 swap through 85 Points: The Searing Touch (Pyrophyte Staff), a caster staff for Candlemaker's Incinerate and Radiance.",
+                "Endgame (Current): Collapsing Horizon (Aeonic Quarterstaff, req 61) with Hand of Chayula. Your leveling filter starts showing Quarterstaves from AreaLevel 45 to prep the swap.",
+              ]}
+            />
+          </Section>
+          <Section heading="Stat priorities">
+            <BulletList
+              items={[
+                "Attribute nodes in the files: mostly Dexterity and Intelligence (19 Points: 7 Dex / 6 Int; Current: 14 Dex / 17 Int / 2 Str). Take Dex or Int to meet gear requirements (Radiant Grief 25 Dex, The Searing Touch 31 Int, Collapsing Horizon 84 Dex / 34 Int, Sacrosanctum 67 Str / 67 Int).",
+                "Leveling (FACT from the slotted gear): spell / Fire damage, Ignite and Flammability Magnitude, Light Radius (Radiant Grief turns Light Radius into Ignite Magnitude), Life, Fire resistance, movement speed.",
+                "Endgame (FACT from Current gear and tree): +Level of Fire / Elemental Skills (Fireflower, Collapsing Horizon), Ignite, Recoup as Life and Energy Shield, Energy Shield, Chaos resistance (Chayula's Gift, Sacrosanctum), resistances.",
+              ]}
+            />
+          </Section>
+          <Callout lead="Igniferis needs level 65">
+            Igniferis is slotted in the 19 / 35 / 60 / 85 Points loadouts, but it requires level 65. Keep it in your stash or use a rare Crimson / Solar Amulet until level 65. The Current endgame loadout uses Fireflower (req 52) instead.
+          </Callout>
+          <Text>Source: the 5 Radiance .build files (read Dec 21, 2026). Passive names from the 1.0 passive tree data.</Text>
+        </>
+      )}
+      {chr === "monk" && mview === "monk-gear" && (
+        <>
+          <Section heading="Build uniques by required level">
+            <Text>All 12 uniques from the Radiance build files, sorted by required level. Names open the PoE 2 trade search for Conquerors of Wraeclast, cheapest first. Mods and required levels from poe2db (1.0); prices are approximate poe.ninja values from Dec 21, 5:17 AM ET.</Text>
+          </Section>
+          <Callout lead="Igniferis needs level 65">
+            Igniferis is slotted in the 19 / 35 / 60 / 85 Points loadouts, but it requires level 65. Keep it in your stash or use a rare Crimson / Solar Amulet until level 65. The Current endgame loadout uses Fireflower (req 52) instead.
+          </Callout>
+          <Section heading="Uniques, level 1 to 67">
+            <Rows
+              rows={[
+                { title: "Dusk Vigil", lead: "1", detail: "~1 ex · Staff (both weapon sets) · Ashen Staff · Req level 1 · Loadouts: 19 Points. Grants Firebolt and Ember Fusillade, 30–40% of damage as extra Fire, 52–59% more Spell Damage, life per kill, triggers Ember Fusillade when you cast a spell. Early leveling staff.", href: MC["m_Dusk Vigil"] },
+                { title: "Seven-League Step", lead: "1", detail: "~1.0 div · Boots · Featherweight Boots · Req level 1 · Loadouts: 19 / 35 / 60 / 85 Points. 40% increased Movement Speed. Fast campaign boots until endgame.", href: MC["m_Seven-League Step"] },
+                { title: "Cracklecreep", lead: "8", detail: "~3 ex · Ring · Ruby Ring · Req level 8 · Loadouts: Current (endgame). Ignites you inflict spread to nearby enemies; Fire res, Fire damage, life and mana regen. Slotted in the endgame loadout, but wearable from level 8.", href: MC["m_Cracklecreep"] },
+                { title: "Edyrn's Tusks", lead: "11", detail: "~1 ex · Body Armour · Iron Cuirass · Req level 11 · Loadouts: 19 / 35 / 60 / 85 Points. 120–160% increased Armour, can't be Heavy Stunned while Sprinting, possessed by Spirit of the Boar, thorns. Runemastered Iron Cuirass: req level 38, ~51 ex.", href: MC["m_Edyrn's Tusks"] },
+                { title: "Radiant Grief", lead: "16", detail: "~13 ex · Helmet · Lace Hood · Req level 16 · Loadouts: 35 / 60 / 85 Points + Current. Core item: grants Radiance (the lvl 16 RF swap). Life, Fire res, 30% Light Radius, and Light Radius increases also apply to Ignite Magnitude. Runemastered Lace Hood: req level 38, ~125 ex.", href: MC["m_Radiant Grief"] },
+                { title: "The Searing Touch", lead: "16", detail: "~93 ex · Staff · Pyrophyte Staff · Req level 16 · Loadouts: 35 / 60 / 85 Points. Staff after the RF swap: grants Solar Orb, 51–62% more Spell Fire Damage, Cast Speed, 100% Flammability and Ignite Magnitude, ignites spread.", href: MC["m_The Searing Touch"] },
+                { title: "Blueflame Bracers", lead: "33", detail: "~3 ex · Gloves · Goldcast Cuffs · Req level 33 · Loadouts: 35 / 60 / 85 Points + Current (Runemastered). Grants Frostflame, converts 100% of Fire Damage to Cold, and Cold Damage from Hits also contributes to Flammability and Ignite. Armour/ES, Fire and Cold res. Runemastered Goldcast Cuffs: req level 55, ~1.0 div.", href: MC["m_Blueflame Bracers"] },
+                { title: "Solerai's Radiance", lead: "45", detail: "~80 ex · Belt · Plate Belt · Req level 45 · Loadouts: 85 Points + Current. Grants Blazing Glare, 1–3 Charm Slots, Armour, Fire res, Light Radius; ignites on Blinded targets deal damage faster; targets you Blind can't inflict damaging ailments.", href: MC["m_Solerai's Radiance"] },
+                { title: "Fireflower", lead: "52", detail: "~66 ex · Amulet · Solar Amulet · Req level 52 · Loadouts: Current (endgame). +1–4 to Level of all Fire Skills, Spirit, item rarity, mana regen. You take 100 Fire Damage when you Ignite an Enemy. Replaces Igniferis in endgame.", href: MC["m_Fireflower"] },
+                { title: "Collapsing Horizon", lead: "61", detail: "~26 ex · Quarterstaff · Aeonic Quarterstaff · Req level 61 · Loadouts: Current (endgame). Endgame weapon: +2–4 to Level of all Elemental Skills, 100% increased Elemental Damage, you can apply an additional Curse, crit chance, trigger skills refund half of Energy spent.", href: MC["m_Collapsing Horizon"] },
+                { title: "Igniferis", lead: "65", detail: "~1 ex · Amulet · Crimson Amulet · Req level 65 · Loadouts: Slotted in 19 / 35 / 60 / 85 Points. Grants Warmth, Fire res, mana regen, Light Radius; life regen is not applied continuously but recovered every 4 seconds. Req level 65, so wear a rare amulet until then.", href: MC["m_Igniferis"] },
+                { title: "Sacrosanctum", lead: "67", detail: "~5 ex · Body Armour · Corvus Mantle · Req level 67 · Loadouts: Current (Runemastered). Recoup as Life also recouped as Energy Shield, 10–20% of damage taken recouped as Life, Str/Int, Chaos res, +1–2 temporary minion limit. Runemastered version adds +20–30 Spirit, bonded Lightning res and curse mods. Runemastered Corvus Mantle: req level 70, ~1.1 div.", href: MC["m_Sacrosanctum"] },
+              ]}
+            />
+          </Section>
+          <Section heading="Runemastered versions">
+            <Text>The Current file uses Runemastered Blueflame Bracers, Sacrosanctum and Sekhema Sandals. Your Radiance filter highlights the Runemastered bases too.</Text>
+            <Rows
+              rows={[
+                { title: "Runemastered Edyrn's Tusks", lead: "~51 ex", detail: "Runemastered Iron Cuirass · Req level 38", href: MC["mrm_Edyrn's Tusks"] },
+                { title: "Runemastered Radiant Grief", lead: "~125 ex", detail: "Runemastered Lace Hood · Req level 38", href: MC["mrm_Radiant Grief"] },
+                { title: "Runemastered Blueflame Bracers", lead: "~1.0 div", detail: "Runemastered Goldcast Cuffs · Req level 55", href: MC["mrm_Blueflame Bracers"] },
+                { title: "Runemastered Sacrosanctum", lead: "~1.1 div", detail: "Runemastered Corvus Mantle · Req level 70", href: MC["mrm_Sacrosanctum"] },
+              ]}
+            />
+          </Section>
+          <Section heading="Endgame rare slots">
+            <Rows
+              rows={[
+                { title: "Topaz Ring (rare, \"Skull Band\")", detail: "Ring 1 · Current endgame. Rare Topaz Ring with resistances, attributes, rarity and added cold damage in the Current file. Use a rare Topaz or Ruby Ring until then.", href: MC["m_Topaz Ring (rare, \"Skull Band\")"] },
+                { title: "Sekhema Sandals (rare, \"Carrion Slippers\")", detail: "Boots · Current endgame. Rare Energy Shield + movement speed boots in the Current file: 35% movement speed, ES, Cold / Lightning / Chaos res, stun threshold, bonded Life/Mana.", href: MC["m_Sekhema Sandals (rare, \"Carrion Slippers\")"] },
+              ]}
+            />
+          </Section>
+          <Section heading="Flask and charms">
+            <Rows
+              rows={[
+                { title: "Transcendent Life Flask", detail: "Flask · Current: \"Bubbling Transcendent Life Flask of the Surgeon\" (30% of recovery instant, chance to gain a charge on kill).", href: MC["m_Transcendent Life Flask"] },
+                { title: "Thawing Charm", detail: "Charm · Current: \"Bright Thawing Charm of the Doctor\" (used when Frozen, also grants Guard).", href: MC["m_Thawing Charm"] },
+                { title: "Stone Charm", detail: "Charm · Current: \"Soaked Stone Charm of the Continuous\" (used when Stunned, recovers Mana).", href: MC["m_Stone Charm"] },
+                { title: "Silver Charm", detail: "Charm · Current: \"Examiner's Silver Charm of the Apprentice\" (used when Slowed, longer duration).", href: MC["m_Silver Charm"] },
+              ]}
+            />
+            <Text>Solerai's Radiance has 2 Charm Slots in the Current file; the third charm can wait for a belt with 3 slots.</Text>
+          </Section>
+        </>
+      )}
+      <Footnote>Found by Grok Bot on Dec 21, 2026. Trees and factions from 1.0 guides (ConquestCapped, InsaneBuild, GamingCy, TheClick, Timesaver); trade links built from the live PoE 2 trade data.</Footnote>
     </Page>
   );
 }
