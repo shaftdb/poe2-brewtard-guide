@@ -2,7 +2,8 @@ import { Page, PageMeta, Section, Segmented, Rows, NumberedList, BulletList, Cal
 
 type View = "gear" | "trees" | "fixes" | "faction" | "bosses";
 type DView = "duelist" | "trees" | "faction" | "bosses";
-type Chr = "minion" | "duelist" | "lich" | "monk";
+type Chr = "minion" | "duelist" | "lich" | "monk" | "ritualist";
+type RView = "ritualist-level" | "ritualist-gear" | "trees" | "faction" | "bosses";
 type MView = "monk-level" | "monk-gear" | "trees" | "faction" | "bosses";
 type LView = "lich-level" | "lich-gear" | "trees" | "faction" | "bosses";
 
@@ -131,15 +132,39 @@ const MC: Record<string, string> = {
   "m_Silver Charm": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22online%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%2C%22type%22%3A%22Silver%20Charm%22%7D%2C%22sort%22%3A%7B%22price%22%3A%22asc%22%7D%7D",
 };
 
+const RC: Record<string, string> = {
+  "r_guide": "https://mobalytics.gg/poe-2/builds/radiant-grief-righteous-fire-ritualist",
+  "r_ninja": "https://poe.ninja/poe2/profile/Zoia-0314/conquerorsofwraeclast/character/KallGriefedHimself",
+  "r_video_guide": "https://www.youtube.com/watch?v=yLJYn9OEFok",
+  "r_video_endgame": "https://www.youtube.com/watch?v=kBviEuXiNhU",
+  "r_video_guard": "https://www.youtube.com/watch?v=N6hjJO8TU04",
+  "r_sword": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22weapon.twosword%22%7D%7D%7D%2C%22req_filters%22%3A%7B%22filters%22%3A%7B%22lvl%22%3A%7B%22max%22%3A10%7D%7D%7D%2C%22equipment_filters%22%3A%7B%22filters%22%3A%7B%22pdps%22%3A%7B%22min%22%3A15%7D%7D%7D%7D%7D%7D",
+  "r_boots1": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22pseudo.pseudo_increased_movement_speed%22%2C%22value%22%3A%7B%22min%22%3A10%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_life%22%2C%22value%22%3A%7B%22min%22%3A10%7D%7D%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22armour.boots%22%7D%7D%7D%2C%22req_filters%22%3A%7B%22filters%22%3A%7B%22lvl%22%3A%7B%22max%22%3A10%7D%7D%7D%7D%7D%7D",
+  "r_searing": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22name%22%3A%22The%20Searing%20Touch%22%2C%22type%22%3A%22Pyrophyte%20Staff%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%7D",
+  "r_black": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22name%22%3A%22Blackbraid%22%2C%22type%22%3A%22Fur%20Plate%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%7D",
+  "r_candle": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22name%22%3A%22Candlemaker%22%2C%22type%22%3A%22Sombre%20Gloves%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22skill.candlemakers_incinerate_player%22%2C%22value%22%3A%7B%22min%22%3A9%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_fire_resistance%22%2C%22value%22%3A%7B%22min%22%3A30%7D%7D%5D%7D%5D%7D%7D",
+  "r_ring_a": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22pseudo.pseudo_total_cold_resistance%22%2C%22value%22%3A%7B%22min%22%3A12%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_lightning_resistance%22%2C%22value%22%3A%7B%22min%22%3A8%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_life%22%2C%22value%22%3A%7B%22min%22%3A10%7D%7D%2C%7B%22id%22%3A%22explicit.stat_1263695895%22%2C%22value%22%3A%7B%22min%22%3A5%7D%2C%22disabled%22%3Atrue%7D%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22accessory.ring%22%7D%7D%7D%2C%22req_filters%22%3A%7B%22filters%22%3A%7B%22lvl%22%3A%7B%22max%22%3A18%7D%7D%7D%7D%7D%7D",
+  "r_boots_a": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22pseudo.pseudo_increased_movement_speed%22%2C%22value%22%3A%7B%22min%22%3A10%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_cold_resistance%22%2C%22value%22%3A%7B%22min%22%3A12%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_lightning_resistance%22%2C%22value%22%3A%7B%22min%22%3A8%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_life%22%2C%22value%22%3A%7B%22min%22%3A15%7D%7D%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22armour.boots%22%7D%7D%7D%2C%22req_filters%22%3A%7B%22filters%22%3A%7B%22lvl%22%3A%7B%22max%22%3A18%7D%7D%7D%7D%7D%7D",
+  "r_belt_a": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22pseudo.pseudo_total_cold_resistance%22%2C%22value%22%3A%7B%22min%22%3A12%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_lightning_resistance%22%2C%22value%22%3A%7B%22min%22%3A8%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_life%22%2C%22value%22%3A%7B%22min%22%3A20%7D%7D%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22accessory.belt%22%7D%7D%7D%2C%22req_filters%22%3A%7B%22filters%22%3A%7B%22lvl%22%3A%7B%22max%22%3A18%7D%7D%7D%7D%7D%7D",
+  "r_amulet_a": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22pseudo.pseudo_total_cold_resistance%22%2C%22value%22%3A%7B%22min%22%3A12%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_lightning_resistance%22%2C%22value%22%3A%7B%22min%22%3A8%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_life%22%2C%22value%22%3A%7B%22min%22%3A15%7D%7D%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22accessory.amulet%22%7D%7D%7D%2C%22req_filters%22%3A%7B%22filters%22%3A%7B%22lvl%22%3A%7B%22max%22%3A18%7D%7D%7D%7D%7D%7D",
+  "r_ring_b": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22pseudo.pseudo_total_cold_resistance%22%2C%22value%22%3A%7B%22min%22%3A24%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_lightning_resistance%22%2C%22value%22%3A%7B%22min%22%3A20%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_life%22%2C%22value%22%3A%7B%22min%22%3A25%7D%7D%2C%7B%22id%22%3A%22explicit.stat_1263695895%22%2C%22value%22%3A%7B%22min%22%3A8%7D%2C%22disabled%22%3Atrue%7D%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22accessory.ring%22%7D%7D%7D%2C%22req_filters%22%3A%7B%22filters%22%3A%7B%22lvl%22%3A%7B%22max%22%3A40%7D%7D%7D%7D%7D%7D",
+  "r_boots_b": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22pseudo.pseudo_increased_movement_speed%22%2C%22value%22%3A%7B%22min%22%3A20%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_cold_resistance%22%2C%22value%22%3A%7B%22min%22%3A24%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_lightning_resistance%22%2C%22value%22%3A%7B%22min%22%3A20%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_life%22%2C%22value%22%3A%7B%22min%22%3A30%7D%7D%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22armour.boots%22%7D%7D%7D%2C%22req_filters%22%3A%7B%22filters%22%3A%7B%22lvl%22%3A%7B%22max%22%3A40%7D%7D%7D%7D%7D%7D",
+  "r_amulet_b": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22pseudo.pseudo_total_cold_resistance%22%2C%22value%22%3A%7B%22min%22%3A24%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_lightning_resistance%22%2C%22value%22%3A%7B%22min%22%3A20%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_life%22%2C%22value%22%3A%7B%22min%22%3A25%7D%7D%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22accessory.amulet%22%7D%7D%7D%2C%22req_filters%22%3A%7B%22filters%22%3A%7B%22lvl%22%3A%7B%22max%22%3A40%7D%7D%7D%7D%7D%7D",
+  "r_belt_b": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%7B%22id%22%3A%22pseudo.pseudo_total_cold_resistance%22%2C%22value%22%3A%7B%22min%22%3A24%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_lightning_resistance%22%2C%22value%22%3A%7B%22min%22%3A20%7D%7D%2C%7B%22id%22%3A%22pseudo.pseudo_total_life%22%2C%22value%22%3A%7B%22min%22%3A35%7D%7D%5D%7D%5D%2C%22filters%22%3A%7B%22type_filters%22%3A%7B%22filters%22%3A%7B%22rarity%22%3A%7B%22option%22%3A%22nonunique%22%7D%2C%22category%22%3A%7B%22option%22%3A%22accessory.belt%22%7D%7D%7D%2C%22req_filters%22%3A%7B%22filters%22%3A%7B%22lvl%22%3A%7B%22max%22%3A40%7D%7D%7D%7D%7D%7D",
+  "r_beacon": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22name%22%3A%22Beacon%20of%20Azis%22%2C%22type%22%3A%22Solar%20Amulet%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%7D",
+  "r_ash": "https://www.pathofexile.com/trade2/search/poe2/Conquerors%20of%20Wraeclast?q=%7B%22query%22%3A%7B%22status%22%3A%7B%22option%22%3A%22securable%22%7D%2C%22name%22%3A%22Ashcaller%22%2C%22type%22%3A%22Searing%20Wand%22%2C%22stats%22%3A%5B%7B%22type%22%3A%22and%22%2C%22filters%22%3A%5B%5D%7D%5D%7D%7D",
+};
+
 export default function App() {
   const [chr, setChr] = useState<Chr>("minion");
   const [view, setView] = useState<View>("gear");
   const [dview, setDview] = useState<DView>("duelist");
   const [lview, setLview] = useState<LView>("lich-level");
   const [mview, setMview] = useState<MView>("monk-level");
+  const [rview, setRview] = useState<RView>("ritualist-level");
   return (
     <Page title="PoE 2 endgame quick reference" width="column">
-      <PageMeta>Minion (Infernalist), Duelist (Master at Arms), Lich (Chaos DoT) and Monk (Radiance Acolyte) · Conquerors of Wraeclast · updated Dec 24</PageMeta>
+      <PageMeta>Minion (Infernalist), Duelist (Master at Arms), Lich (Chaos DoT), Monk (Radiance Acolyte) and Ritualist (Radiant Grief) · Conquerors of Wraeclast · updated Dec 25</PageMeta>
       <Segmented<Chr>
         value={chr}
         onChange={setChr}
@@ -148,8 +173,22 @@ export default function App() {
           { value: "duelist", label: "Duelist" },
           { value: "lich", label: "Lich" },
           { value: "monk", label: "Monk" },
+          { value: "ritualist", label: "Ritualist" },
         ]}
       />
+      {chr === "ritualist" && (
+        <Segmented<RView>
+          value={rview}
+          onChange={setRview}
+          options={[
+            { value: "ritualist-level", label: "Leveling & Skills" },
+            { value: "ritualist-gear", label: "Uniques & Gear" },
+            { value: "trees", label: "Atlas" },
+            { value: "faction", label: "Faction" },
+            { value: "bosses", label: "Bosses" },
+          ]}
+        />
+      )}
       {chr === "monk" && (
         <Segmented<MView>
           value={mview}
@@ -297,7 +336,7 @@ export default function App() {
           </Section>
         </>
       )}
-      {((chr === "minion" && view === "trees") || (chr === "duelist" && dview === "trees") || (chr === "lich" && lview === "trees") || (chr === "monk" && mview === "trees")) && (
+      {((chr === "minion" && view === "trees") || (chr === "duelist" && dview === "trees") || (chr === "lich" && lview === "trees") || (chr === "monk" && mview === "trees") || (chr === "ritualist" && rview === "trees")) && (
         <>
           <Section heading="Core Atlas tree (75 points)">
             <Text>Core points can't be refunded, so take choice nodes on the safe option.</Text>
@@ -399,7 +438,7 @@ export default function App() {
         </>
       )}
 
-      {((chr === "minion" && view === "faction") || (chr === "duelist" && dview === "faction") || (chr === "lich" && lview === "faction") || (chr === "monk" && mview === "faction")) && (
+      {((chr === "minion" && view === "faction") || (chr === "duelist" && dview === "faction") || (chr === "lich" && lview === "faction") || (chr === "monk" && mview === "faction") || (chr === "ritualist" && rview === "faction")) && (
         <>
           <Callout lead="Your faction: Maraketh (Desert Rampart)">
             Maraketh plays for numbers and control: a Heavy Infantry shield wall, Serpents and Tormentors that daze enemies, and Trading Posts that speed up troop production for your commanders.
@@ -457,7 +496,7 @@ export default function App() {
         </>
       )}
 
-      {((chr === "minion" && view === "bosses") || (chr === "duelist" && dview === "bosses") || (chr === "lich" && lview === "bosses") || (chr === "monk" && mview === "bosses")) && (
+      {((chr === "minion" && view === "bosses") || (chr === "duelist" && dview === "bosses") || (chr === "lich" && lview === "bosses") || (chr === "monk" && mview === "bosses") || (chr === "ritualist" && rview === "bosses")) && (
         <>
           <Section heading="Arbiter of Ash (Burning Monolith)">
             <Rows rows={[{ title: "Where", detail: "Burning Monolith in the Precursor Fortress. Quest fight uses Enigma Chamber fragments; repeats need Ancient, Faded and Weathered Crisis Fragments from the Iron, Copper and Stone Citadels." }]} />
@@ -930,6 +969,227 @@ export default function App() {
               ]}
             />
             <Text>Solerai's Radiance has 2 Charm Slots in the Current file; the third charm can wait for a belt with 3 slots.</Text>
+          </Section>
+        </>
+      )}
+      {chr === "ritualist" && rview === "ritualist-level" && (
+        <>
+          <Callout lead="Ritualist, Radiant Grief (KallTorak)">
+            KallTorak's guide "[1.0] Radiant Grief Ritualist - Leveling & End Game" (updated Dec 25), his character KallGriefedHimself (level 97 Ritualist) and three videos are linked below. Needs a new Huntress, since Ritualist is her ascendancy.
+          </Callout>
+          <Section heading="Guide, character and videos">
+            <Rows
+              rows={[
+                { title: "[1.0] Radiant Grief Ritualist - Leveling & End Game", detail: "Mobalytics guide by KallTorak · updated Dec 25, 2026", href: RC["r_guide"] },
+                { title: "KallGriefedHimself", detail: "His character on poe.ninja · level 97 Ritualist", href: RC["r_ninja"] },
+                { title: "Clear the Game by Walking | Radiant Grief Ritualist PoE 2", detail: "Video guide", href: RC["r_video_guide"] },
+                { title: "End Game Update Video", detail: "YouTube", href: RC["r_video_endgame"] },
+                { title: "Guard Charm Tech", detail: "YouTube", href: RC["r_video_guard"] },
+              ]}
+            />
+          </Section>
+          <Section heading="How it works">
+            <BulletList
+              items={[
+                "Radiant Grief grants Radiance, which ignites enemies in an area around you. Clear is mostly walking into packs.",
+                "Light radius raises both Radiance's area and your ignite magnitude. Rings are a top source, and Ritualist gets a third ring (Unfurled Finger) plus 25% increased bonuses from rings and amulets (Mystic Attunement).",
+                "Radiance only has the Buff, Persistent, AoE and Fire tags, so only +levels to fire skills scale it. Gem level is everything.",
+                "Bosses die to Incinerate (Candlemaker's Incinerate in Act 2). Single target is weak until Act 3.",
+              ]}
+            />
+          </Section>
+          <Section heading="Act 1 (level 1 to 16)">
+            <Rows
+              rows={[
+                { title: "Two-handed sword", detail: "Level with a two handed sword; Radiant Grief is usable at level 16. Weapon: the two handed sword with the most physical damage you can find (check vendors every town)." },
+                { title: "Skills", detail: "Charged Slash (Elemental Armament I, Chain I) to clear packs · Sand Scour to ready stance, before Charged Slash · Earthrend with ready stance for bosses · Frost Bomb for exposure · Intimidate for extra boss damage · Spirit: Withering Presence." },
+                { title: "Gem order", detail: "Skill gem order: Charged Slash, Sand Scour, Frost Bomb, Intimidate, Withering Presence on first spirit. Gem level priority: Charged Slash first, Contagion second." },
+                { title: "Stats", detail: "Maximum Life, Cold Resistance (Count Geonor hits hard with cold), other resistances, movement speed on boots, armour. Buy a better life flask before the late Act 1 bosses." },
+                { lead: "16", title: "Level 16: respec point", detail: "Put on Radiant Grief and socket Radiance with Ignite I and Searing Flame I. Respec the tree into ignite and ailment nodes before Count Geonor (about 4k gold). Keep a weapon skill for bosses until gem levels and rings scale Radiance." },
+              ]}
+            />
+          </Section>
+          <Section heading="Act 2 (level 16 to about 32)">
+            <Rows
+              rows={[
+                { title: "Gear", detail: "Radiant Grief (check the Radiance gem level, higher is better) · Candlemaker (recommended before level 31; gives a baby Incinerate, otherwise keep swords or crossbows until 31) · Cracklecreep (great for clear, especially the league mechanic) · The Searing Touch (great starter weapon). Stats: life, resistances, armour, movement speed on boots." },
+                { title: "Gems", detail: "Radiance (from Radiant Grief at 16) with Ignite I + Searing Flame I · Candlemaker's Incinerate if wearing Candlemaker · Elemental Weakness on bosses · Intimidate · Withering Presence. Gem level priority: Radiance, then boss skill." },
+                { title: "Bosses", detail: "Radiance is weak on single target. Use Candlemaker's Incinerate for bosses in Act 2. Single target setup in the build file: Orb of Storms (Compressed Duration II, Overabundance), then Ember Fusillade (Considered Casting, Fire Mastery, Elemental Focus, Elemental Penetration)." },
+              ]}
+            />
+          </Section>
+          <Section heading="Act 3 to 6">
+            <Rows
+              rows={[
+                { title: "Play", detail: "Run around and let Radiance kill everything. Use Elemental Weakness on bosses until it's in Blasphemy, and Incinerate on bosses (a full channel usually kills in a few seconds). Once you get Incinerate in Act 3 every boss dies immediately. He dropped Oil Grenade: some skills with gain damage as extra fire can apply chaos ignites that block your Incinerate ignite." },
+                { title: "Gear", detail: "Ashcaller wand, Radiant Grief, Blackbraid, Candlemaker, Solerai's Radiance belt (from 45). Third ring: Blackflame (cheap; spread ignites with Contagion) or Cracklecreep (spreads ignites on its own)." },
+                { title: "Gems", detail: "Radiance: Ignite II, Searing Flame II, Magnified Area, Eternal Flame II · Incinerate: Searing Flame II, Ignite II, Burgeon, Considered Casting · Blasphemy with Despair · Contagion · Elemental Weakness (Unleash) · Blazing Glare: Elemental Focus, Magnified Area, Zenith, Controlled Destruction · Withering Presence. Move Elemental Weakness or Despair into Blasphemy when you get your last spirit in Act 5. Use Elemental Weakness outside Blasphemy to build fuel for Incinerate." },
+                { title: "Spirit", detail: "The campaign gives 100 spirit: Withering Presence 30, Blasphemy with Despair 60. Add quality to Blasphemy with Gemcutter's Prisms so Heightened Curse fits." },
+              ]}
+            />
+          </Section>
+          <Section heading="Ascendancy order">
+            <BulletList
+              items={[
+                "Unfurled Finger first: three rings in the campaign makes res cap easy and adds light radius and fire damage.",
+                "Mystic Attunement second: 25% increased bonuses from rings and amulets.",
+                "Wildwood Persistence is decent for the life recovery.",
+                "Intricate Sigils (+1 charm slot, 20% more charm charges) over Corrupted Lifeforce: Blood Boil doesn't work on unique enemies, so it does nothing on bosses.",
+                "Devotion to the King gives Queen's Procession.",
+              ]}
+            />
+            <Text>{"The guide names the first two picks in order; it doesn't number the later ones."}</Text>
+          </Section>
+          <Section heading="Boss rotation (How it Plays)">
+            <NumberedList
+              items={[
+                "Fill Incinerate fuel before the fight: cast Contagion through the map, and spam Elemental Weakness 2 to 3 times before the boss.",
+                "Let the boss hit you once. Blazing Glare from Solerai's Radiance blinds it, and your ignites on blinded targets deal damage faster.",
+                "Commit to one full Incinerate channel; the ignite compounds the longer you channel.",
+                "Unwavering Stance makes you immune to light stun, so bosses can't interrupt your channel. Take it as soon as you start using Incinerate.",
+              ]}
+            />
+          </Section>
+          <Section heading="Endgame stages">
+            <Rows
+              rows={[
+                { lead: "EM", title: "Early Maps", detail: "Level 65, day 1. Radiance clears maps; Incinerate handles bosses. Key items: Radiant Grief (highest Radiance level you can afford), Candlemaker, Cracklecreep in the third ring (or Blackflame + Contagion), Chernobog's Pillar, Blackbraid body, Ashcaller. Stats: capped res, life, armour, light radius and fire damage on rings, movement speed on boots." },
+                { lead: "Mid", title: "Mid Game", detail: "Level 89. Blackflame turns ignites to chaos (big damage jump, enables Contagion spreading). Ashcaller, three light radius rings. Chernobog's Pillar for block. Hard-cast Contagion; he no longer thinks Cast on Elemental Ailment is worth the spirit. Jewels: Rubies with ignite magnitude." },
+                { lead: "T15", title: "Easy T15s", detail: "Level 91. Adds Fireflower (+fire skills; you take fire damage per ignite, so keep max fire res and armour applies to elemental) and Guiding Palm of the Heart. Still running Radiant Grief, Blackflame, Chernobog's Pillar, Solerai's Radiance and two Gold Rings with light radius and fire damage. Put Elemental Focus on Blazing Glare, otherwise its ignite overrides Radiance's." },
+                { lead: "T16", title: "T16s", detail: "Level 97, for level 95+ geared characters. Guard charm tech: Fireflower anointed Magnum Opus + Ruby Charm with \"Also grants Guard\" gives 2,000+ Guard (6 charm slots, 4 empty). Runeseeker's Call weapon, Legacy of Candlemaker in gloves. Do NOT quality charms." },
+                { lead: "AFK", title: "AFK Simu", detail: "AFK Tier 16 Simulacrum, level 95+ only. Svalinn replaces Chernobog's Pillar (lucky block, Cast on Block auto-casts Contagion to spread Blackflame ignites; a low \"damage taken from blocked hits\" roll is better). Guard charm tech, Ruby Charm with Guard + The Fall of the Axe, rest empty. Flesh Crucible jewel for Mind over Matter; Defensive Stance on the tree." },
+              ]}
+            />
+          </Section>
+          <Section heading="Tips and FAQ">
+            <Rows
+              rows={[
+                { title: "Survival", detail: "Fireflower's fire hits hurt, not ignites (if you have over 110% reduced ignite magnitude on you). Overcap fire res, stack armour plus armour applies to elemental, get a jewel with recover % of maximum life on kill, run Cannibalism if you can afford the spirit, and spam an instant recovery life flask in league mechanic packs with 100+ enemies. Before equipping Fireflower you need max fire res around 76 to 77% and a lot of armour with armour applies to elemental." },
+                { title: "Slow ignites", detail: "Radiance takes a while to ignite packs: raise ignite flammability magnitude and damage first; Contagion helps spread it; Overwhelming Presence instead of Withering Presence (single target gets worse); avoid maps with increased ailment threshold; check for high elemental resistance mods; still struggling, put Candlemaker gloves back on." },
+                { title: "Radiance bug", detail: "Radiance only ignites after you get hit or block: a flammability problem. Scale flammability magnitude; on Radiance run Scouring Flame instead of Searing Flame III, and Eternal Flame II instead of Magnified Area II; keep the reduced ignite duration on Blackflame low; change the order of the supports on Blazing Glare; unequip belt, Radiant Grief and Fireflower, then re-equip all three (may take a couple of tries); still bugged, unequip gear and relog; use Candlemaker until you have more damage." },
+                { title: "Stopped killing", detail: "You went into red maps too early, or gem level is too low. +spell and +attack skills do NOT scale Radiance. Get a 5th socket for Fire Mastery and pick up a Fireflower." },
+                { title: "Radiant Grief level", detail: "Buy a level 18: it downscales if you're too low and levels up with you, and keeps scaling to level 78. At level 78 a Perfect Flux makes it level 20. Look for a high light radius roll. Stuck on 3 sockets? A Perfect Jeweller's Orb on the item gives 5." },
+                { title: "Crashes", detail: "Incinerate keeps crashing some players' games: swap it for Flameblast (weaker on bosses, but it works)." },
+              ]}
+            />
+            <Text>Vendor regex (Early Maps):</Text>
+            <Text>`\d+% i.+mov|light rad|\d.+m life|fire dam`</Text>
+          </Section>
+          <Section heading="Your build files and filters">
+            <Text>{"All 8 Build Planner files are installed in your Build Planner folder:"}</Text>
+            <BulletList
+              items={[
+                "Act 1 - [1.0] Radiant Grief Ritualist -.build",
+                "Act 2 - [1.0] Radiant Grief Ritualist -.build",
+                "Act 3 - 6 - [1.0] Radiant Grief Ritualis.build",
+                "Early Maps - [1.0] Radiant Grief Rituali.build",
+                "Mid Game - [1.0] Radiant Grief Ritualist.build",
+                "Easy T15s - [1.0] Radiant Grief Ritualis.build",
+                "T16s - [1.0] Radiant Grief Ritualist - L.build",
+                "AFK Simu - [1.0] Radiant Grief Ritualist.build",
+              ]}
+            />
+            <Rows
+              rows={[
+                { lead: "1", title: "Brewologist-RadiantRitualist-Leveling-Brew", detail: "Leveling filter: use through the campaign." },
+                { lead: "2", title: "Brewologist-RadiantRitualist-Endgame-Brew", detail: "Endgame filter: use in maps." },
+                { lead: "3", title: "Brewologist-RadiantRitualist-LateEndgame-Brew", detail: "Late endgame filter: same as endgame, but hides normal rare gear that isn't tier 4 or really good to sell. Switch once you only want to ID the good tiers." },
+              ]}
+            />
+            <Text>{"Source: KallTorak's guide and its 8 exported build files (read Dec 25, 2026)."}</Text>
+          </Section>
+        </>
+      )}
+      {chr === "ritualist" && rview === "ritualist-gear" && (
+        <>
+          <Callout lead="Fix your Radiant Grief before level 16" tone="warning">
+            Your Radiant Grief shows as requiring level 30, but the base item only needs 16. The Greater Storm Rune in it requires level 30, which looks like the cause (not tested in game). Socket a regular Storm Rune (level 15, +14% lightning) over it before level 16. That destroys the old rune, worth about 1 exalt.
+          </Callout>
+          <Text>Trade links are preset filters and need your PoE sign-in. They were not searched. Minimums are set and maximums are left open so better rolls still show. If you already have a unique, skip its link.</Text>
+          <Section heading="Already yours (from BrewRFtest)">
+            <Text>{"From your level 84 monk BrewRFtest; the gear is moving to your stash, which is shared across the league."}</Text>
+            <Rows
+              rows={[
+                { lead: "8", title: "Cracklecreep", detail: "Ring · from level 8 · +27% fire. The guide's third-ring pick, spreads ignites.", meta: "Owned" },
+                { lead: "16", title: "Radiant Grief", detail: "Helmet · Radiance level 18 · +35% fire. Wear from 16 once the rune is swapped.", meta: "Owned" },
+                { lead: "45", title: "Solerai's Radiance", detail: "Belt · from level 45 · +34% fire. The guide's belt from Act 3 on.", meta: "Owned" },
+                { lead: "65", title: "Ghoul Urge", detail: "Boots · level 65. Save for after the campaign.", meta: "Owned" },
+                { lead: "65", title: "Dusk Coil", detail: "Ring · level 65. Save for after the campaign.", meta: "Owned" },
+                { lead: "52", title: "Fireflower", detail: "Amulet · yours is +3 to fire skills; the guide wants +4 for endgame.", meta: "Owned" },
+              ]}
+            />
+          </Section>
+          <Section heading="Act 1">
+            <Rows
+              rows={[
+                { title: "Two-handed sword", detail: "15+ physical DPS · required level 10 or less.", href: RC["r_sword"] },
+                { title: "Boots", detail: "10%+ movement speed · 10+ life · required level 10 or less.", href: RC["r_boots1"] },
+              ]}
+            />
+            <Text>{"No resistance penalty in Act 1, so drops are fine for the other slots."}</Text>
+          </Section>
+          <Section heading="Uniques to wear through the campaign">
+            <Rows
+              rows={[
+                { lead: "4", title: "Blackbraid", detail: "Body · level 4 · +10% to all three elemental resistances.", href: RC["r_black"] },
+                { lead: "12", title: "Candlemaker", detail: "Gloves · level 12 · filter: 30%+ fire and Candlemaker's Incinerate level 9+. Costs you 10–20% cold.", href: RC["r_candle"] },
+                { lead: "16", title: "The Searing Touch", detail: "Staff · level 16 · great starter weapon; spreads ignites before Blackflame.", href: RC["r_searing"] },
+                { lead: "30", title: "Beacon of Azis (optional)", detail: "Amulet · level 30 · 30% light radius, spirit. Replaces a resistance amulet.", href: RC["r_beacon"] },
+                { lead: "45", title: "Ashcaller", detail: "Wand · level 45, 80 Int · gain as extra fire; carries you until Runeseeker's Call.", href: RC["r_ash"] },
+              ]}
+            />
+          </Section>
+          <Section heading="Rares around level 18">
+            <Text>{"12%+ cold, 8%+ lightning, life · required level 18 or less."}</Text>
+            <Rows
+              rows={[
+                { title: "Rings", detail: "One ring now, and a second for the third ring slot from Unfurled Finger. Light radius is filled in but switched off; turn it on if you want the extra damage and area.", href: RC["r_ring_a"] },
+                { title: "Boots", detail: "Movement speed, cold and lightning res, life.", href: RC["r_boots_a"] },
+                { title: "Belt", detail: "Until Solerai's Radiance at 45.", href: RC["r_belt_a"] },
+                { title: "Amulet", detail: "Resistance amulet, or Beacon of Azis from 30.", href: RC["r_amulet_a"] },
+              ]}
+            />
+          </Section>
+          <Section heading="Rares around level 40">
+            <Text>{"24%+ cold, 20%+ lightning, life · required level 40 or less."}</Text>
+            <Rows
+              rows={[
+                { title: "Rings", detail: "Two of them. Light radius is filled in but switched off.", href: RC["r_ring_b"] },
+                { title: "Boots", detail: "20%+ movement speed.", href: RC["r_boots_b"] },
+                { title: "Amulet", detail: "Cold, lightning, life.", href: RC["r_amulet_b"] },
+                { title: "Belt (only if needed)", detail: "Only if a level 18 belt falls behind before Solerai's Radiance at 45.", href: RC["r_belt_b"] },
+              ]}
+            />
+          </Section>
+          <Section heading="Resistances">
+            <BulletList
+              items={[
+                "Penalties: Act 1: 0 · Act 2: -10 · Act 3: -20 · Act 4: -30 · Act 5: -40 · Act 6: -50 · maps: -60.",
+                "Quest rewards: +10 cold (Act 1, Beira of the Rotten Pack) · +10 lightning (Act 2, Sisters of Garukhan) · +10 fire (Act 3, Blackjaw / The Flame Core).",
+                "Fire stays capped the whole way.",
+                "At the filter minimums, with quest rewards and the third ring, Act 6 is about 46% cold and 68% lightning.",
+                "Two Greater Glacial Runes and one Greater Storm Rune (+18% each, level 30) in your body, boots or gloves cap both.",
+              ]}
+            />
+          </Section>
+          <Section heading="Endgame gear (from the guide)">
+            <Text>{"Prices are the guide's own. No endgame trade links yet; those come later."}</Text>
+            <Rows
+              rows={[
+                { title: "Radiant Grief", detail: "Level 18 Radiance for the journey, then Perfect Flux to 20 at level 78. Rune forge for extra runic ward, high light radius roll. Level 18s are around 2 exalts, level 19s around 2 chaos (guide)." },
+                { title: "Ashcaller", detail: "Main weapon until Runeseeker's Call: a 1 exalt wand (guide) that carries you from the campaign." },
+                { title: "Guiding Palm of the Heart", detail: "Alternative weapon, about a chaos orb (guide): not more damage, but extra spirit for Overwhelming Presence or Withering Presence with supports." },
+                { title: "Chernobog's Pillar", detail: "First investment piece, around 2 divines (guide). 50% block, armour, fire and chaos res, gain damage as extra fire. Get one with 2 sockets and put a block idol in it." },
+                { title: "Fireflower", detail: "+levels to fire skills, but you take fire damage every time you ignite. A +4 one is around 35 to 37 chaos uncorrupted (guide). Anoint Burnout, or Magnum Opus if running the Guard charm tech." },
+                { title: "Blackflame", detail: "High ignite magnitude and the lowest reduced ignite duration you can get. Turns ignites to chaos." },
+                { title: "Solerai's Radiance", detail: "High light radius, fire res, two charm slots if you can. Put Elemental Focus on the Blazing Glare it grants." },
+                { title: "Svalinn", detail: "AFK Simu upgrade: 78% block with lucky block and Cast on Block. Look for a low roll on damage taken from blocked hits." },
+                { title: "Runeseeker's Call", detail: "Not needed until juiced T16s and expeditions, around +15k DPS." },
+                { title: "Legacy of Candlemaker", detail: "Optional glove rune, 40% increased fire damage and doubled flammability magnitude. Around 60 divine (guide), so he would wait." },
+                { title: "Ruby Charm", detail: "One with the \"Also grants Guard\" enchant, paired with Magnum Opus and empty charm slots, for 2,000+ Guard. Thawing Charm optional." },
+                { title: "Rings, boots, gloves, body", detail: "Rings: resistances, increased fire damage, maximum life, light radius. Boots, gloves, body: as much armour and life as possible, res cap, armour applies to elemental, movement speed on boots." },
+              ]}
+            />
           </Section>
         </>
       )}
